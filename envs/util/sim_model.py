@@ -83,7 +83,7 @@ class VehicleSimModel(object):
     k1x, k1dq = self.ODE_rh_eq(self.x, self.dq, u)
     k2x, k2dq = self.ODE_rh_eq(self.x+k1x*dt/2, self.dq+k1dq*dt/2, u)
     k3x, k3dq = self.ODE_rh_eq(self.x+k2x*dt/2, self.dq+k2dq*dt/2, u)
-    k4x, k4dq = self.ODE_rh_eq(self.x+k3x*dt/2, self.dq+k3dq*dt/2, u)
+    k4x, k4dq = self.ODE_rh_eq(self.x+k3x*dt, self.dq+k3dq*dt, u)
 
     self.x  = self.x  + dt * (k1x/6 + k2x/3 + k3x/3 + k4x/6)
     self.dq = self.dq + dt * (k1dq/6 + k2dq/3 + k3dq/3 + k4dq/6)

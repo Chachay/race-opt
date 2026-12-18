@@ -181,6 +181,7 @@ class RacingEnvBase(gym.Env):
     self._t = 0.0
     self._episode_start_time = time.time()
     self._last_progress = 0.0
+    self._last_s = 0.0
 
     self._draw_cb = None
 
@@ -284,17 +285,14 @@ class RacingEnvBase(gym.Env):
     progress = state["progress"]
     delta = progress - self._last_progress
 
-    # Check for lap completion
-    if progress%1.0 < 0.1 and self._last_progress%1.0 > 0.9:
+    # Projection uses continuous (unwrapped) progress: the finish lines
+    # are 1, 2, ... laps. Count each forward crossing only once.
+    next_lap = state["lap"] + 1
+    if self._last_progress < next_lap <= progress:
       lap_complete = True
-      if prev_t is not None and prev_s is not None:
-        L = float(self._track_view.L)
-        curr_s = float(self._last_s)
-        denom = (curr_s + L) - float(prev_s)
-        if abs(denom) > 1e-12:
-          alpha = (L - float(prev_s)) / denom
-          alpha = max(0.0, min(1.0, alpha))
-          lap_cross_time = float(prev_t) + alpha * float(self.dt)
+      if prev_t is not None:
+        alpha = (next_lap - self._last_progress) / delta
+        lap_cross_time = float(prev_t + alpha * self.dt)
 
     reward = delta * 10.0  # scale
 
@@ -312,7 +310,7 @@ class RacingEnvBase(gym.Env):
 
     # lap detection
     if lap_complete:
-      state["lap"] = int(progress)
+      state["lap"] = next_lap
       reward += 100.0
 
     self._last_progress = progress

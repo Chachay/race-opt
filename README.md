@@ -16,9 +16,9 @@ python tools/tune_pure_pursuit_optuna.py
 ## Dependencies
 This repository currently includes:
 - Environment (envs/) and Pure Pursuit baseline agent (agents/pure_pursuit/)
-- Minimal LQR-based MPC agent (agents/mpc_lqr/)
+- Minimal LQR-based MPC agent (agents/mpc/)
 - Optional MPC solvers (CasADi) (agents/mpc_casadi/)
-- MPCC is not included yet
+- CasADi MPCC (agents/mpcc/)
 
 ### Minimal requirements
 - Python 3.10+ (recommended)
@@ -27,18 +27,28 @@ This repository currently includes:
 - Matplotlib (only needed for --render matplotlib)
 
 ### Optional
-- CasADi (for nonlinear MPC if/when enabled)
+- CasADi (for nonlinear MPC and MPCC)
 - Optuna (for a parameter tuning)
 
 ## Implemented agents
 
-| # | Algorithm | Lap time | Note |
-| -|-|-| - |
-| 1 | Pure pursuite | 11.75 s | agents/pure_pursuit |
-| 2 | Minimal MPC(LQR) | 14.15 s | agents/mpc_lqr |
-| 3 | CasADi MPC | 11.05 s | agents/mpc_casadi |
-| 4 | CasADi MPCC | 10.23 s | agents/mpcc |
-| * | GP-augmented MPCC | 9.61 s | (L. Hewig, et al. 2020) with a noisy sensor environment |
+Best of three consecutive laps on the default track (seed 0, 50 ms control period).
+The simulator uses the corrected RK4 integrator. Finish times are linearly
+interpolated between control steps using cumulative track progress.
+
+| Controller | Best lap | Implementation |
+| --- | ---: | --- |
+| Pure Pursuit | 11.751 s | [agents/pure_pursuit](agents/pure_pursuit/) |
+| LQR MPC | 17.169 s | [agents/mpc](agents/mpc/) |
+| CasADi MPC | 11.091 s | [agents/mpc_casadi](agents/mpc_casadi/) |
+| **CasADi MPCC** | **9.249 s** | [agents/mpcc](agents/mpcc/) |
+
+Pure Pursuit used `lookahead_m=0.433`, `steer_gain=1.19`, `target_speed=1.85`
+and `speed_kp=0.86`. The other controllers used their default configurations.
+
+External reference: GP-augmented MPCC (L. Hewig et al., 2020) reported
+9.61 s with noisy sensors. This result was obtained under different conditions
+and is not directly comparable.
 
 ## Lineage and Acknowledgements
 race-opt is heavily inspired by the pioneering work of Alexander Liniger(@alexliniger) to the gym-racecar project.

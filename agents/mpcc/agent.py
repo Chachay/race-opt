@@ -1,6 +1,6 @@
 
 """
-CasADi MPCC (Model Predictive Contouring Control) using the SAME vehicle model as sim_model.py.
+CasADi MPCC (Model Predictive Contouring Control) with a substepped bicycle-model predictor.
 
 obs assumption: [x, y, yaw, vx, vy, rr, progress]
 action: [throttle, steer_norm] in [-1, 1]
@@ -62,6 +62,7 @@ class MPCCConfig:
   ipopt_max_iter: int = 120
   ipopt_tol: float = 1e-3
   warm_start: bool = True
+  rk4_substeps: int = 4
 
 class CasadiMPCC:
   """
@@ -88,7 +89,7 @@ class CasadiMPCC:
     self._nz = self._nX + self._nU
 
     self._z_prev: Optional[np.ndarray] = None
-    self._s_center: Optional[np.ndarray] = None  # trust-region center for s states
+    self._u_prev: Optional[np.ndarray] = None
 
     self._last_plan: Optional[Dict[str, np.ndarray]] = None
     self._build_solver()
@@ -96,12 +97,6 @@ class CasadiMPCC:
   @staticmethod
   def _smooth_sign(x, k=20.0):
     return ca.tanh(k * x)
-
-  @staticmethod
-  def _smooth_clip(x, lo, hi):
-    mid = 0.5 * (lo + hi)
-    half = 0.5 * (hi - lo)
-    return mid + half * ca.tanh((x - mid) / max(1e-6, half))
 
   @staticmethod
   def _tire_lat(alpha, B, C, D):
@@ -115,13 +110,18 @@ class CasadiMPCC:
     N = self.cfg.N
     dt = float(self.cfg.dt)
 
-    # decision vars
-    X = ca.SX.sym("X", 7, N + 1)  # x,y,psi,vx,vy,r,s
-    U = ca.SX.sym("U", 3, N)      # thr,delta,sdot
-
-    # parameters:
-    # x0(7) + track ref per stage: xr,yr,psir,tx,ty,nx,ny,vxr,sr,kappa  => 10*(N+1)
-    P = ca.SX.sym("P", 7 + 10 * (N + 1))
+    if N < 1 or self.cfg.rk4_substeps < 1 or dt <= 0:
+      raise ValueError("N, rk4_substeps and dt must be positive")
+    # Optimize dimensionless coordinates; keep bounds and cached plans in SI.
+    sx = np.array([2., 2., 1., 3., 1., 5., self.L])
+    su = np.array([1., self.cfg.delta_max, 3.])
+    self._scale = np.r_[np.tile(sx, N + 1), np.tile(su, N)]
+    Z = ca.SX.sym("Z", self._nz)
+    z = Z * self._scale
+    X = ca.reshape(z[:self._nX], 7, N + 1)
+    U = ca.reshape(z[self._nX:], 3, N)
+    # Initial state, stage references, then previous physical input and validity.
+    P = ca.SX.sym("P", 7 + 10 * (N + 1) + 3)
 
     # model params (match sim_model.py)
     m = float(self.p["m"])
@@ -138,33 +138,27 @@ class CasadiMPCC:
     Br = float(self.p["Br"])
     Cr = float(self.p["Cr"])
     Dr = float(self.p["Dr"])
-    maxAlpha = float(self.p["maxAlpha"])
-    vx_zero = float(self.p["vx_zero"])
 
     def f(x, u):
       # x: [x,y,psi,vx,vy,r,s], u:[thr,delta,sdot]
       px, py, psi, vx, vy, rr, ss = x[0], x[1], x[2], x[3], x[4], x[5], x[6]
       thr, delta, sdot = u[0], u[1], u[2]
 
-      # avoid div0, but keep sign for dynamics elsewhere
-      vx_eff = ca.fmax(ca.fabs(vx), vx_zero)
-
-      # slip angles (same structure as sim_model.py)  :contentReference[oaicite:3]{index=3}
+      # Low-speed regularization for slip angles only.
+      vx_eff = ca.fmax(vx, float(self.p["vx_zero"]))
       alpha_f = ca.atan2(vy + lf * rr, vx_eff) - delta
       alpha_r = ca.atan2(vy - lr * rr, vx_eff)
-      alpha_f = self._smooth_clip(alpha_f, -maxAlpha, maxAlpha)
-      alpha_r = self._smooth_clip(alpha_r, -maxAlpha, maxAlpha)
 
-      # lateral forces with MINUS sign (matches sim_model.py) :contentReference[oaicite:4]{index=4}
+      # lateral forces with MINUS sign (matches sim_model.py)
       Ffy = -self._tire_lat(alpha_f, Bf, Cf, Df)
       Fry = -self._tire_lat(alpha_r, Br, Cr, Dr)
 
-      # longitudinal force (matches sim_model.py):  :contentReference[oaicite:5]{index=5}
+      # Smooth the longitudinal friction sign near zero speed.
       # Frx = Cm1*u - Cm2*u*vx - Cr0*sign(vx) - Cr2*vx^2
       sign_v = self._smooth_sign(vx)
-      Frx = (Cm1 * thr) - (Cm2 * thr * vx_eff) - (Cr0 * sign_v) - (Cr2 * vx_eff * vx_eff)
+      Frx = (Cm1 * thr) - (Cm2 * thr * vx) - (Cr0 * sign_v) - (Cr2 * vx * vx)
 
-      # body dynamics (matches sim_model.py) :contentReference[oaicite:6]{index=6}
+      # body dynamics (matches sim_model.py)
       vx_dot = (vy * rr) + (Frx - Ffy * ca.sin(delta)) / m
       vy_dot = (-vx * rr) + (Fry + Ffy * ca.cos(delta)) / m
       r_dot  = (Ffy * lf * ca.cos(delta) - Fry * lr) / Iz
@@ -179,13 +173,27 @@ class CasadiMPCC:
 
       return ca.vertcat(x_dot, y_dot, psi_dot, vx_dot, vy_dot, r_dot, s_dot)
 
+    # Fixed input over the entire control interval. Reuse the same map
+    # when extending a shifted solution or rolling out a cold start.
+    x = ca.SX.sym("state", 7)
+    u = ca.SX.sym("input", 3)
+    h = dt / self.cfg.rk4_substeps
+    y = x
+    for _ in range(self.cfg.rk4_substeps):
+      k1 = f(y, u)
+      k2 = f(y + h*k1/2, u)
+      k3 = f(y + h*k2/2, u)
+      k4 = f(y + h*k3, u)
+      y = y + (h/6)*(k1 + 2*k2 + 2*k3 + k4)
+    self._step = ca.Function("mpcc_step", [x, u], [y])
+
     # constraints and objective
     g = []
     obj = 0
 
     # initial state constraint
     x0 = P[0:7]
-    g.append(X[:, 0] - x0)
+    g.append((X[:, 0] - x0) / sx)
 
     wC = float(self.cfg.w_contour)
     wL = float(self.cfg.w_lag)
@@ -220,7 +228,7 @@ class CasadiMPCC:
       sr = P[base + 8]; kappa = P[base + 9]
 
       # dynamics
-      g.append(xk1 - (xk + dt * f(xk, uk)))
+      g.append((xk1 - self._step(xk, uk)) / sx)
 
       # contouring / lag error
       ds = (xk[6] - sr)
@@ -262,7 +270,10 @@ class CasadiMPCC:
       obj += -wP * uk[2]
 
       # smoothness
-      if k > 0:
+      if k == 0:
+        # Only throttle and steering are applied to the physical car.
+        obj += P[-1] * wDU * ca.sumsqr(uk[:2] - P[-3:-1])
+      else:
         duk = uk - U[:, k - 1]
         obj += wDU * (duk[0]*duk[0] + duk[1]*duk[1] + 0.2*duk[2]*duk[2])
 
@@ -294,10 +305,9 @@ class CasadiMPCC:
 
     obj += wC*(eCN*eCN) + wL*(eLN*eLN) + wE*(epsiN*epsiN) + wV*(evxN*evxN)
 
-    g = ca.vertcat(*g)  # size: 7 + 7N
+    g = ca.vertcat(*g)
 
-    z = ca.vertcat(ca.reshape(X, -1, 1), ca.reshape(U, -1, 1))
-    nlp = {"x": z, "f": obj, "g": g, "p": P}
+    nlp = {"x": Z, "f": obj, "g": g, "p": P}
 
     opts = {
       "ipopt.print_level": 0,
@@ -315,7 +325,7 @@ class CasadiMPCC:
     # vx >= 0
     for k in range(N + 1):
       lbz[7 * k + 3] = 0.0
-      #lbz[7 * k + 3] = vx_zero
+
 
     # input bounds
     nX = self._nX
@@ -346,10 +356,13 @@ class CasadiMPCC:
 
   def _pack_P(self, x0: np.ndarray, s_seq: np.ndarray) -> np.ndarray:
     N = self.cfg.N
-    P = np.zeros(7 + 10 * (N + 1), dtype=float)
+    P = np.zeros(7 + 10 * (N + 1) + 3, dtype=float)
+    if self._u_prev is not None:
+      P[-3:-1] = self._u_prev[:2]
+      P[-1] = 1.0
     P[0:7] = x0
 
-    # sample_center returns tx,ty,nx,ny in your env :contentReference[oaicite:7]{index=7}
+    # sample_center returns tx,ty,nx,ny in your env
     c = self.tv.sample_center(s_seq)
     xr = np.asarray(c["x"], dtype=float).reshape(-1)
     yr = np.asarray(c["y"], dtype=float).reshape(-1)
@@ -377,68 +390,63 @@ class CasadiMPCC:
 
     return P
 
-  def solve(self, x0: np.ndarray) -> Tuple[np.ndarray, Dict[str, Any]]:
-    """
-    x0: [x,y,psi,vx,vy,r,s]  (s in meters)
-    returns u0: [thr, delta(rad), sdot]
-    """
+  def _initial_guess(self, x0):
     N = self.cfg.N
-    dt = float(self.cfg.dt)
-    tr = float(self.p.get("s_trust_region", 0.1))
-    v_min_ref = float(self.p.get("v_min_ref", 0.3))
-
-    x0 = x0.copy()
-    x0[3] = max(x0[3], 0.3) #vx_zero)  # vx >= vx_zero
-
-    s0 = float(x0[6])
-    v_adv = max(float(x0[3]), v_min_ref, 0.1)
-
-    if self._s_center is None:
-      # init guess: forward using current vx
-      v0 = max(float(x0[3]), float(self.p["vx_zero"]))
-      s_seq = np.array([s0 + v_adv * k * dt for k in range(N + 1)], dtype=float)
+    if self.cfg.warm_start and self._z_prev is not None:
+      old_x = self._z_prev[:self._nX].reshape(N + 1, 7)
+      old_u = self._z_prev[self._nX:].reshape(N, 3)
+      X = np.empty_like(old_x)
+      U = np.vstack((old_u[1:], old_u[-1]))
+      X[:-1] = old_x[1:]
+      # Keep progress continuous across the finish line and anchor the
+      # entire trust region to the measured progress, even after a jump.
+      X[:-1, 6] += x0[6] - X[0, 6]
+      X[:-1, 2] += 2*np.pi * round((x0[2] - X[0, 2]) / (2*np.pi))
+      X[0] = x0
+      X[-1] = self._step(X[-2], U[-1]).full().ravel()
     else:
-      # shift previous center
-      s_seq = self._s_center.copy()
-      s_seq[:-1] = s_seq[1:]
-      #s_seq[-1] = s_seq[-2] + max(float(x0[3]), float(self.p["vx_zero"])) * dt
-      s_seq[-1] = s_seq[-2] + v_adv * dt
+      X = np.empty((N + 1, 7))
+      X[0] = x0
+      speed = np.clip(x0[3], self.cfg.sdot_min, self.cfg.sdot_max)
+      U = np.tile([0.3, 0., speed], (N, 1))
+      for k in range(N):
+        X[k+1] = self._step(X[k], U[k]).full().ravel()
+    return np.r_[X.ravel(), U.ravel()]
 
-    # wrap for sampling
+  def solve(self, x0: np.ndarray) -> Tuple[np.ndarray, Dict[str, Any]]:
+    N = self.cfg.N
+    tr = float(self.p.get("s_trust_region", 0.1))
+    x0 = x0.copy()
+    x0[3] = max(x0[3], 0.)
+    guess = self._initial_guess(x0)
+    s_seq = guess[6:self._nX:7]
     P = self._pack_P(x0, s_seq)
-
-    # trust region bounds for s states
-    lbz = self._lbz.copy()
-    ubz = self._ubz.copy()
-    for k in range(N + 1):
-      idx_s = 7 * k + 6
-      lbz[idx_s] = s_seq[k] - tr
-      ubz[idx_s] = s_seq[k] + tr
-
-    arg = {"p": P, "lbx": lbz, "ubx": ubz, "lbg": self._lbg, "ubg": self._ubg}
-    if self.cfg.warm_start and (self._z_prev is not None):
-      arg["x0"] = self._z_prev
+    lbz, ubz = self._lbz.copy(), self._ubz.copy()
+    # X0 is already fixed by equality. Only constrain future progress.
+    lbz[13:self._nX:7] = s_seq[1:] - tr
+    ubz[13:self._nX:7] = s_seq[1:] + tr
+    arg = {"p": P, "lbx": lbz / self._scale, "ubx": ubz / self._scale,
+           "lbg": self._lbg, "ubg": self._ubg, "x0": guess / self._scale}
 
     sol = self._solver(**arg)
     stats = self._solver.stats()
     status = str(stats.get("return_status", "unknown"))
     iters = int(stats.get("iter_count", 0))
-    ok = ("Solve_Succeeded" in status) or ("Solved" in status)
+    ok = status in ("Solve_Succeeded", "Solved_To_Acceptable_Level")
     if not ok:
       self._z_prev = None
-      self._s_center = None
+      self._last_plan = None
 
-      if hasattr(self, "_u_prev") and (self._u_prev is not None):
+      if self._u_prev is not None:
         return self._u_prev.copy(), {"ok": False, "status": status, "iters": iters, "reset": True}
 
       return np.array([0.0, 0.0, 0.0], dtype=float), {"ok": False, "status": status, "iters": iters, "reset": True}
 
-    z = np.array(sol["x"]).reshape(-1)
+    z = np.array(sol["x"]).reshape(-1) * self._scale
     self._z_prev = z.copy()
 
-    # update center using predicted s from solution
+    # Predicted progress in meters
     s_pred = np.array([z[7 * k + 6] for k in range(N + 1)], dtype=float)
-    self._s_center = np.asarray(s_pred, dtype=float)
 
     # first control
     nX = self._nX
@@ -512,9 +520,11 @@ class CasadiMPCCAgent:
     self.cfg = MPCCConfig() if cfg is None else cfg
     self._tv = None
     self._L = None
+    self.last_diag = None
     self._mpcc: Optional[CasadiMPCC] = None
 
   def reset(self, env, obs=None, info=None):
+    self.last_diag = None
     self._tv = env.track_view()
     self._L = float(self._tv.L)
     self._mpcc = CasadiMPCC(self.params, self.cfg, self._tv)
@@ -535,14 +545,14 @@ class CasadiMPCCAgent:
     if self._mpcc is None:
       self.reset(env, obs, info)
 
-    # obs: [x, y, yaw, vx, vy, rr, progress]  :contentReference[oaicite:8]{index=8}
+    # obs: [x, y, yaw, vx, vy, rr, progress] 
     x, y, yaw, vx, vy, rr, progress = map(float, obs)
 
     # initial s from progress
     s0 = progress * self._L
 
     x0 = np.array([x, y, yaw, vx, vy, rr, s0], dtype=float)
-    u0, diag = self._mpcc.solve(x0)
+    u0, self.last_diag = self._mpcc.solve(x0)
 
     thr = float(np.clip(u0[0], self.cfg.throttle_min, self.cfg.throttle_max))
     delta = float(np.clip(u0[1], -self.cfg.delta_max, self.cfg.delta_max))

@@ -1,0 +1,315 @@
+{
+  "purpose": "collection smoke results; no response estimator was fitted",
+  "random_policy": {
+    "purpose": "fixed policy collection smoke test (not a performance comparison)",
+    "policy_source": {
+      "type": "random_initialization",
+      "policy_seed": 0
+    },
+    "reset_seed": 0,
+    "policy_id": "9b7690b8da18c1e16f9634b3c7d26544decd2f5c9a4b841a60ae7d82660a4a1f",
+    "track_id": "a73218a35ae4d194e8cb167aa995efc54ea62cfe8eb03717423bb355364b9b53",
+    "environment_spec": {
+      "spec_version": "1.0.0",
+      "physics_id": "sim_model:v1",
+      "obs": [
+        "x",
+        "y",
+        "yaw",
+        "vx",
+        "vy",
+        "yaw_rate",
+        "progress"
+      ],
+      "action": [
+        "throttle",
+        "steer"
+      ],
+      "environment_time_limit_s": 30.05
+    },
+    "dt": 0.05,
+    "observation": {
+      "preview_m": [
+        0.0,
+        0.1,
+        0.2,
+        0.35,
+        0.5,
+        0.75,
+        1.0,
+        1.5,
+        2.0
+      ]
+    },
+    "task": {
+      "lap_time_limit_s": 30.0
+    },
+    "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "versions": {
+      "numpy": "2.5.5",
+      "scipy": "1.17.0",
+      "gymnasium": "1.2.3",
+      "torch": "2.6.0+cpu"
+    },
+    "reference_id": "rollout-000000",
+    "reference_steps": 600,
+    "reference_outcome": {
+      "requested_laps": 1,
+      "completed_laps": 0,
+      "complete": false,
+      "status": "timeout",
+      "dnf": false,
+      "timeout": true,
+      "failure_event": null,
+      "lap_times": [],
+      "best_lap_time": null,
+      "mean_lap_time": null,
+      "median_lap_time": null,
+      "lap_time_std": null,
+      "steps": 600,
+      "elapsed_s": 30.00000000000029,
+      "progress": 0.019790907740759055,
+      "valid_progress": 0.019790907740759055,
+      "min_margin_m": 0.11661128787246154,
+      "env_terminated": false,
+      "env_truncated": false
+    },
+    "reference_score": 0.019790907740759055,
+    "anchor_step": 150,
+    "requested_duration_s": 0.4,
+    "amplitude": 0.15,
+    "trials": [
+      {
+        "trial_id": "rollout-000001",
+        "label": "throttle+",
+        "prefix_matched": true,
+        "status": "timeout",
+        "steps": 600,
+        "score": 0.01848382420682995,
+        "actual_residual_energy": 0.009000000715255752,
+        "requested_steps": 8,
+        "support_steps": 8,
+        "actual_intervention_steps": 8,
+        "delta_score": -0.0013070835339291063,
+        "delta_min_margin_m": -0.016640272477173645,
+        "delta_lap_time_s": null,
+        "matched_state_samples": 451,
+        "last_matched_time_s": 22.5,
+        "max_matched_displacement_m": 0.03356633527302834
+      },
+      {
+        "trial_id": "rollout-000002",
+        "label": "throttle-",
+        "prefix_matched": true,
+        "status": "timeout",
+        "steps": 600,
+        "score": 0.01663491822389225,
+        "actual_residual_energy": 0.009000000715255752,
+        "requested_steps": 8,
+        "support_steps": 8,
+        "actual_intervention_steps": 8,
+        "delta_score": -0.0031559895168668042,
+        "delta_min_margin_m": -0.046380283800686414,
+        "delta_lap_time_s": null,
+        "matched_state_samples": 451,
+        "last_matched_time_s": 22.5,
+        "max_matched_displacement_m": 0.07592003517050491
+      },
+      {
+        "trial_id": "rollout-000003",
+        "label": "steer+",
+        "prefix_matched": true,
+        "status": "timeout",
+        "steps": 600,
+        "score": 0.01796695357805053,
+        "actual_residual_energy": 0.009000000715255752,
+        "requested_steps": 8,
+        "support_steps": 8,
+        "actual_intervention_steps": 8,
+        "delta_score": -0.0018239541627085264,
+        "delta_min_margin_m": -0.024027487055347213,
+        "delta_lap_time_s": null,
+        "matched_state_samples": 451,
+        "last_matched_time_s": 22.5,
+        "max_matched_displacement_m": 0.043304171142989005
+      },
+      {
+        "trial_id": "rollout-000004",
+        "label": "steer-",
+        "prefix_matched": true,
+        "status": "timeout",
+        "steps": 600,
+        "score": 0.01146707221516182,
+        "actual_residual_energy": 0.009000000715255752,
+        "requested_steps": 8,
+        "support_steps": 8,
+        "actual_intervention_steps": 8,
+        "delta_score": -0.008323835525597234,
+        "delta_min_margin_m": -0.10748690487168887,
+        "delta_lap_time_s": null,
+        "matched_state_samples": 451,
+        "last_matched_time_s": 22.5,
+        "max_matched_displacement_m": 0.18603291918816228
+      }
+    ],
+    "total_physical_steps": 3000,
+    "total_physical_time_s": 150.0
+  },
+  "ppo_checkpoint_diagnostic": {
+    "purpose": "fixed policy collection smoke test (not a performance comparison)",
+    "policy_source": {
+      "type": "ppo_checkpoint_diagnostic",
+      "checkpoint_sha256": "8156d61f1a40c696501d9357b9e3e68c74cc5d979d9d838684d8a31fec688ab6",
+      "training_steps": 20480,
+      "training_seed": 0
+    },
+    "reset_seed": 0,
+    "policy_id": "42a0a860552245eea4399544866c73b2bbd898126e4691e3a2d20deb6b1f6731",
+    "track_id": "a73218a35ae4d194e8cb167aa995efc54ea62cfe8eb03717423bb355364b9b53",
+    "environment_spec": {
+      "spec_version": "1.0.0",
+      "physics_id": "sim_model:v1",
+      "obs": [
+        "x",
+        "y",
+        "yaw",
+        "vx",
+        "vy",
+        "yaw_rate",
+        "progress"
+      ],
+      "action": [
+        "throttle",
+        "steer"
+      ],
+      "environment_time_limit_s": 30.05
+    },
+    "dt": 0.05,
+    "observation": {
+      "preview_m": [
+        0.0,
+        0.1,
+        0.2,
+        0.35,
+        0.5,
+        0.75,
+        1.0,
+        1.5,
+        2.0
+      ]
+    },
+    "task": {
+      "lap_time_limit_s": 30.0
+    },
+    "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "versions": {
+      "numpy": "2.5.5",
+      "scipy": "1.17.0",
+      "gymnasium": "1.2.3",
+      "torch": "2.6.0+cpu"
+    },
+    "reference_id": "rollout-000000",
+    "reference_steps": 23,
+    "reference_outcome": {
+      "requested_laps": 1,
+      "completed_laps": 0,
+      "complete": false,
+      "status": "failure",
+      "dnf": true,
+      "timeout": false,
+      "failure_event": "off_track",
+      "lap_times": [],
+      "best_lap_time": null,
+      "mean_lap_time": null,
+      "median_lap_time": null,
+      "lap_time_std": null,
+      "steps": 23,
+      "elapsed_s": 1.1500000000000004,
+      "progress": 0.0881758498349847,
+      "valid_progress": 0.08353729538069116,
+      "min_margin_m": -0.007484647561695035,
+      "env_terminated": true,
+      "env_truncated": false
+    },
+    "reference_score": 0.08353729538069116,
+    "anchor_step": 12,
+    "requested_duration_s": 0.4,
+    "amplitude": 0.15,
+    "trials": [
+      {
+        "trial_id": "rollout-000001",
+        "label": "throttle+",
+        "prefix_matched": true,
+        "status": "failure",
+        "steps": 23,
+        "score": 0.08640876593342167,
+        "actual_residual_energy": 0.006863003502535714,
+        "requested_steps": 8,
+        "support_steps": 8,
+        "actual_intervention_steps": 8,
+        "delta_score": 0.002871470552730515,
+        "delta_min_margin_m": -0.0243466573610025,
+        "delta_lap_time_s": null,
+        "matched_state_samples": 12,
+        "last_matched_time_s": 0.55,
+        "max_matched_displacement_m": 0.062234568378018336
+      },
+      {
+        "trial_id": "rollout-000002",
+        "label": "throttle-",
+        "prefix_matched": true,
+        "status": "failure",
+        "steps": 24,
+        "score": 0.08336085038206793,
+        "actual_residual_energy": 0.00900000071525593,
+        "requested_steps": 8,
+        "support_steps": 8,
+        "actual_intervention_steps": 8,
+        "delta_score": -0.0001764449986232236,
+        "delta_min_margin_m": 0.005307067378985897,
+        "delta_lap_time_s": null,
+        "matched_state_samples": 12,
+        "last_matched_time_s": 0.55,
+        "max_matched_displacement_m": 0.09137790534307731
+      },
+      {
+        "trial_id": "rollout-000003",
+        "label": "steer+",
+        "prefix_matched": true,
+        "status": "failure",
+        "steps": 19,
+        "score": 0.06662138530060581,
+        "actual_residual_energy": 0.007875000625848783,
+        "requested_steps": 8,
+        "support_steps": 8,
+        "actual_intervention_steps": 7,
+        "delta_score": -0.016915910080085347,
+        "delta_min_margin_m": 5.638932647117345e-05,
+        "delta_lap_time_s": null,
+        "matched_state_samples": 8,
+        "last_matched_time_s": 0.35000000000000003,
+        "max_matched_displacement_m": 0.0812423373930485
+      },
+      {
+        "trial_id": "rollout-000004",
+        "label": "steer-",
+        "prefix_matched": true,
+        "status": "timeout",
+        "steps": 600,
+        "score": 0.07985026820908847,
+        "actual_residual_energy": 0.009000000715255752,
+        "requested_steps": 8,
+        "support_steps": 8,
+        "actual_intervention_steps": 8,
+        "delta_score": -0.003687027171602686,
+        "delta_min_margin_m": 0.0815632853343919,
+        "delta_lap_time_s": null,
+        "matched_state_samples": 12,
+        "last_matched_time_s": 0.55,
+        "max_matched_displacement_m": 0.24692747604442095
+      }
+    ],
+    "total_physical_steps": 689,
+    "total_physical_time_s": 34.45
+  }
+}

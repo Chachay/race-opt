@@ -1,0 +1,1314 @@
+{
+  "source_snapshot": "d720e6876a5be4fba28b9a37d59427b90953e113",
+  "runs": [
+    {
+      "config": {
+        "schema_version": 1,
+        "git_commit": null,
+        "git_branch": null,
+        "git_dirty": null,
+        "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "versions": {
+          "numpy": "2.5.5",
+          "scipy": "1.17.0",
+          "pandas": "2.2.3",
+          "gymnasium": "1.2.3",
+          "stable-baselines3": "2.7.1",
+          "torch": "2.6.0+cpu"
+        },
+        "torch_threads": 1,
+        "environment": {
+          "spec_version": "1.0.0",
+          "physics_id": "sim_model:v1",
+          "obs": [
+            "x",
+            "y",
+            "yaw",
+            "vx",
+            "vy",
+            "yaw_rate",
+            "progress"
+          ],
+          "action": [
+            "throttle",
+            "steer"
+          ]
+        },
+        "track": "default",
+        "track_sha256": "9ef1d37483d0f370647fea53860b2907899e18de9b76181261d401627d57d3cb",
+        "dt": 0.05,
+        "environment_time_limit_s": 30.05,
+        "algorithm": "SB3 PPO",
+        "seed": 0,
+        "observation": {
+          "preview_m": [
+            0.0,
+            0.1,
+            0.2,
+            0.35,
+            0.5,
+            0.75,
+            1.0,
+            1.5,
+            2.0
+          ]
+        },
+        "task": {
+          "lap_time_limit_s": 30.0
+        },
+        "policy": {
+          "net_arch": {
+            "pi": [
+              64,
+              64
+            ],
+            "vf": [
+              64,
+              64
+            ]
+          },
+          "activation": "Tanh"
+        },
+        "hyperparams": {
+          "learning_rate": 0.0003,
+          "n_steps": 1024,
+          "batch_size": 64,
+          "n_epochs": 10,
+          "gamma": 1.0,
+          "gae_lambda": 0.95,
+          "clip_range": 0.2,
+          "ent_coef": 0.0,
+          "vf_coef": 0.5,
+          "max_grad_norm": 0.5,
+          "use_sde": false
+        },
+        "requested_training_steps": 20480,
+        "device": "cpu",
+        "reward": "one_lap_progress_and_time_v1",
+        "initial_conditions": "default reset"
+      },
+      "checkpoint_sha256": "8156d61f1a40c696501d9357b9e3e68c74cc5d979d9d838684d8a31fec688ab6",
+      "training_steps": 20480,
+      "training_terminal_episode_counts": {
+        "failure": 388
+      },
+      "training_best_valid_lap_time": null,
+      "training_max_terminal_valid_progress": 0.08505773431980548,
+      "final_sigma": {
+        "throttle": 0.9291963577270508,
+        "steer": 0.8812165856361389
+      },
+      "sigma_trajectory": {
+        "kind": "rounded_sb3_console_mean",
+        "values": [
+          {
+            "logger_total_timesteps": 2048,
+            "rounded_mean_std": 0.996
+          },
+          {
+            "logger_total_timesteps": 3072,
+            "rounded_mean_std": 0.99
+          },
+          {
+            "logger_total_timesteps": 4096,
+            "rounded_mean_std": 0.993
+          },
+          {
+            "logger_total_timesteps": 5120,
+            "rounded_mean_std": 0.991
+          },
+          {
+            "logger_total_timesteps": 6144,
+            "rounded_mean_std": 0.991
+          },
+          {
+            "logger_total_timesteps": 7168,
+            "rounded_mean_std": 0.982
+          },
+          {
+            "logger_total_timesteps": 8192,
+            "rounded_mean_std": 0.985
+          },
+          {
+            "logger_total_timesteps": 9216,
+            "rounded_mean_std": 0.99
+          },
+          {
+            "logger_total_timesteps": 10240,
+            "rounded_mean_std": 0.995
+          },
+          {
+            "logger_total_timesteps": 11264,
+            "rounded_mean_std": 0.983
+          },
+          {
+            "logger_total_timesteps": 12288,
+            "rounded_mean_std": 0.976
+          },
+          {
+            "logger_total_timesteps": 13312,
+            "rounded_mean_std": 0.974
+          },
+          {
+            "logger_total_timesteps": 14336,
+            "rounded_mean_std": 0.96
+          },
+          {
+            "logger_total_timesteps": 15360,
+            "rounded_mean_std": 0.954
+          },
+          {
+            "logger_total_timesteps": 16384,
+            "rounded_mean_std": 0.942
+          },
+          {
+            "logger_total_timesteps": 17408,
+            "rounded_mean_std": 0.94
+          },
+          {
+            "logger_total_timesteps": 18432,
+            "rounded_mean_std": 0.925
+          },
+          {
+            "logger_total_timesteps": 19456,
+            "rounded_mean_std": 0.915
+          },
+          {
+            "logger_total_timesteps": 20480,
+            "rounded_mean_std": 0.916
+          }
+        ]
+      },
+      "deploy": {
+        "requested_laps": 1,
+        "completed_laps": 0,
+        "complete": false,
+        "status": "failure",
+        "dnf": true,
+        "timeout": false,
+        "failure_event": "off_track",
+        "lap_times": [],
+        "best_lap_time": null,
+        "mean_lap_time": null,
+        "median_lap_time": null,
+        "lap_time_std": null,
+        "steps": 23,
+        "elapsed_s": 1.1500000000000004,
+        "progress": 0.0881758498349847,
+        "valid_progress": 0.08353729538069116,
+        "min_margin_m": -0.007484647561695035,
+        "env_terminated": true,
+        "env_truncated": false,
+        "seed": 0,
+        "environment_reward": -9.118241501650152,
+        "checkpoint_sha256": "8156d61f1a40c696501d9357b9e3e68c74cc5d979d9d838684d8a31fec688ab6",
+        "algorithm": "SB3 PPO",
+        "observation": {
+          "preview_m": [
+            0.0,
+            0.1,
+            0.2,
+            0.35,
+            0.5,
+            0.75,
+            1.0,
+            1.5,
+            2.0
+          ]
+        },
+        "task": {
+          "lap_time_limit_s": 30.0
+        },
+        "training_steps": 20480,
+        "total_interaction_steps_including_this_deploy": 20503,
+        "evaluation_environment": {
+          "schema_version": 1,
+          "git_commit": null,
+          "git_branch": null,
+          "git_dirty": null,
+          "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+          "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "versions": {
+            "numpy": "2.5.5",
+            "scipy": "1.17.0",
+            "pandas": "2.2.3",
+            "gymnasium": "1.2.3",
+            "stable-baselines3": "2.7.1",
+            "torch": "2.6.0+cpu"
+          },
+          "torch_threads": 9,
+          "environment": {
+            "spec_version": "1.0.0",
+            "physics_id": "sim_model:v1",
+            "obs": [
+              "x",
+              "y",
+              "yaw",
+              "vx",
+              "vy",
+              "yaw_rate",
+              "progress"
+            ],
+            "action": [
+              "throttle",
+              "steer"
+            ]
+          },
+          "track": "default",
+          "track_sha256": "9ef1d37483d0f370647fea53860b2907899e18de9b76181261d401627d57d3cb",
+          "dt": 0.05,
+          "environment_time_limit_s": 30.05
+        }
+      }
+    },
+    {
+      "config": {
+        "schema_version": 1,
+        "git_commit": null,
+        "git_branch": null,
+        "git_dirty": null,
+        "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "versions": {
+          "numpy": "2.5.5",
+          "scipy": "1.17.0",
+          "pandas": "2.2.3",
+          "gymnasium": "1.2.3",
+          "stable-baselines3": "2.7.1",
+          "torch": "2.6.0+cpu"
+        },
+        "torch_threads": 1,
+        "environment": {
+          "spec_version": "1.0.0",
+          "physics_id": "sim_model:v1",
+          "obs": [
+            "x",
+            "y",
+            "yaw",
+            "vx",
+            "vy",
+            "yaw_rate",
+            "progress"
+          ],
+          "action": [
+            "throttle",
+            "steer"
+          ]
+        },
+        "track": "default",
+        "track_sha256": "9ef1d37483d0f370647fea53860b2907899e18de9b76181261d401627d57d3cb",
+        "dt": 0.05,
+        "environment_time_limit_s": 30.05,
+        "algorithm": "SB3 PPO",
+        "seed": 1,
+        "observation": {
+          "preview_m": [
+            0.0,
+            0.1,
+            0.2,
+            0.35,
+            0.5,
+            0.75,
+            1.0,
+            1.5,
+            2.0
+          ]
+        },
+        "task": {
+          "lap_time_limit_s": 30.0
+        },
+        "policy": {
+          "net_arch": {
+            "pi": [
+              64,
+              64
+            ],
+            "vf": [
+              64,
+              64
+            ]
+          },
+          "activation": "Tanh"
+        },
+        "hyperparams": {
+          "learning_rate": 0.0003,
+          "n_steps": 1024,
+          "batch_size": 64,
+          "n_epochs": 10,
+          "gamma": 1.0,
+          "gae_lambda": 0.95,
+          "clip_range": 0.2,
+          "ent_coef": 0.0,
+          "vf_coef": 0.5,
+          "max_grad_norm": 0.5,
+          "use_sde": false
+        },
+        "requested_training_steps": 20480,
+        "device": "cpu",
+        "reward": "one_lap_progress_and_time_v1",
+        "initial_conditions": "default reset"
+      },
+      "checkpoint_sha256": "74d22a8bbc27ab160e562046156b787860e62512eaaed7d79a7f2827eef9ee75",
+      "training_steps": 20480,
+      "training_terminal_episode_counts": {
+        "failure": 122,
+        "timeout": 14
+      },
+      "training_best_valid_lap_time": null,
+      "training_max_terminal_valid_progress": 0.0824068440989843,
+      "final_sigma": {
+        "throttle": 0.9433752298355103,
+        "steer": 0.927911639213562
+      },
+      "sigma_trajectory": {
+        "kind": "rounded_sb3_console_mean",
+        "values": [
+          {
+            "logger_total_timesteps": 2048,
+            "rounded_mean_std": 1.0
+          },
+          {
+            "logger_total_timesteps": 3072,
+            "rounded_mean_std": 0.992
+          },
+          {
+            "logger_total_timesteps": 4096,
+            "rounded_mean_std": 0.968
+          },
+          {
+            "logger_total_timesteps": 5120,
+            "rounded_mean_std": 0.96
+          },
+          {
+            "logger_total_timesteps": 6144,
+            "rounded_mean_std": 0.959
+          },
+          {
+            "logger_total_timesteps": 7168,
+            "rounded_mean_std": 0.954
+          },
+          {
+            "logger_total_timesteps": 8192,
+            "rounded_mean_std": 0.953
+          },
+          {
+            "logger_total_timesteps": 9216,
+            "rounded_mean_std": 0.955
+          },
+          {
+            "logger_total_timesteps": 10240,
+            "rounded_mean_std": 0.946
+          },
+          {
+            "logger_total_timesteps": 11264,
+            "rounded_mean_std": 0.947
+          },
+          {
+            "logger_total_timesteps": 12288,
+            "rounded_mean_std": 0.94
+          },
+          {
+            "logger_total_timesteps": 13312,
+            "rounded_mean_std": 0.932
+          },
+          {
+            "logger_total_timesteps": 14336,
+            "rounded_mean_std": 0.93
+          },
+          {
+            "logger_total_timesteps": 15360,
+            "rounded_mean_std": 0.924
+          },
+          {
+            "logger_total_timesteps": 16384,
+            "rounded_mean_std": 0.92
+          },
+          {
+            "logger_total_timesteps": 17408,
+            "rounded_mean_std": 0.925
+          },
+          {
+            "logger_total_timesteps": 18432,
+            "rounded_mean_std": 0.936
+          },
+          {
+            "logger_total_timesteps": 19456,
+            "rounded_mean_std": 0.939
+          },
+          {
+            "logger_total_timesteps": 20480,
+            "rounded_mean_std": 0.933
+          }
+        ]
+      },
+      "deploy": {
+        "requested_laps": 1,
+        "completed_laps": 0,
+        "complete": false,
+        "status": "timeout",
+        "dnf": false,
+        "timeout": true,
+        "failure_event": null,
+        "lap_times": [],
+        "best_lap_time": null,
+        "mean_lap_time": null,
+        "median_lap_time": null,
+        "lap_time_std": null,
+        "steps": 600,
+        "elapsed_s": 30.00000000000029,
+        "progress": 0.004514448337344746,
+        "valid_progress": 0.004514448337344746,
+        "min_margin_m": 0.10026210069079199,
+        "env_terminated": false,
+        "env_truncated": false,
+        "seed": 1,
+        "environment_reward": 0.04514448337344737,
+        "checkpoint_sha256": "74d22a8bbc27ab160e562046156b787860e62512eaaed7d79a7f2827eef9ee75",
+        "algorithm": "SB3 PPO",
+        "observation": {
+          "preview_m": [
+            0.0,
+            0.1,
+            0.2,
+            0.35,
+            0.5,
+            0.75,
+            1.0,
+            1.5,
+            2.0
+          ]
+        },
+        "task": {
+          "lap_time_limit_s": 30.0
+        },
+        "training_steps": 20480,
+        "total_interaction_steps_including_this_deploy": 21080,
+        "evaluation_environment": {
+          "schema_version": 1,
+          "git_commit": null,
+          "git_branch": null,
+          "git_dirty": null,
+          "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+          "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "versions": {
+            "numpy": "2.5.5",
+            "scipy": "1.17.0",
+            "pandas": "2.2.3",
+            "gymnasium": "1.2.3",
+            "stable-baselines3": "2.7.1",
+            "torch": "2.6.0+cpu"
+          },
+          "torch_threads": 9,
+          "environment": {
+            "spec_version": "1.0.0",
+            "physics_id": "sim_model:v1",
+            "obs": [
+              "x",
+              "y",
+              "yaw",
+              "vx",
+              "vy",
+              "yaw_rate",
+              "progress"
+            ],
+            "action": [
+              "throttle",
+              "steer"
+            ]
+          },
+          "track": "default",
+          "track_sha256": "9ef1d37483d0f370647fea53860b2907899e18de9b76181261d401627d57d3cb",
+          "dt": 0.05,
+          "environment_time_limit_s": 30.05
+        }
+      }
+    },
+    {
+      "config": {
+        "schema_version": 1,
+        "git_commit": null,
+        "git_branch": null,
+        "git_dirty": null,
+        "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "versions": {
+          "numpy": "2.5.5",
+          "scipy": "1.17.0",
+          "pandas": "2.2.3",
+          "gymnasium": "1.2.3",
+          "stable-baselines3": "2.7.1",
+          "torch": "2.6.0+cpu"
+        },
+        "torch_threads": 1,
+        "environment": {
+          "spec_version": "1.0.0",
+          "physics_id": "sim_model:v1",
+          "obs": [
+            "x",
+            "y",
+            "yaw",
+            "vx",
+            "vy",
+            "yaw_rate",
+            "progress"
+          ],
+          "action": [
+            "throttle",
+            "steer"
+          ]
+        },
+        "track": "default",
+        "track_sha256": "9ef1d37483d0f370647fea53860b2907899e18de9b76181261d401627d57d3cb",
+        "dt": 0.05,
+        "environment_time_limit_s": 30.05,
+        "algorithm": "SB3 PPO",
+        "seed": 2,
+        "observation": {
+          "preview_m": [
+            0.0,
+            0.1,
+            0.2,
+            0.35,
+            0.5,
+            0.75,
+            1.0,
+            1.5,
+            2.0
+          ]
+        },
+        "task": {
+          "lap_time_limit_s": 30.0
+        },
+        "policy": {
+          "net_arch": {
+            "pi": [
+              64,
+              64
+            ],
+            "vf": [
+              64,
+              64
+            ]
+          },
+          "activation": "Tanh"
+        },
+        "hyperparams": {
+          "learning_rate": 0.0003,
+          "n_steps": 1024,
+          "batch_size": 64,
+          "n_epochs": 10,
+          "gamma": 1.0,
+          "gae_lambda": 0.95,
+          "clip_range": 0.2,
+          "ent_coef": 0.0,
+          "vf_coef": 0.5,
+          "max_grad_norm": 0.5,
+          "use_sde": false
+        },
+        "requested_training_steps": 20480,
+        "device": "cpu",
+        "reward": "one_lap_progress_and_time_v1",
+        "initial_conditions": "default reset"
+      },
+      "checkpoint_sha256": "d1126d9e6d3bae7d12a35bacfd181759805afac7f5ac45045fa44ed191f9fd84",
+      "training_steps": 20480,
+      "training_terminal_episode_counts": {
+        "failure": 84,
+        "timeout": 15
+      },
+      "training_best_valid_lap_time": null,
+      "training_max_terminal_valid_progress": 0.08709135345538889,
+      "final_sigma": {
+        "throttle": 0.9528419375419617,
+        "steer": 0.9408805966377258
+      },
+      "sigma_trajectory": {
+        "kind": "rounded_sb3_console_mean",
+        "values": [
+          {
+            "logger_total_timesteps": 2048,
+            "rounded_mean_std": 0.993
+          },
+          {
+            "logger_total_timesteps": 3072,
+            "rounded_mean_std": 0.983
+          },
+          {
+            "logger_total_timesteps": 4096,
+            "rounded_mean_std": 0.986
+          },
+          {
+            "logger_total_timesteps": 5120,
+            "rounded_mean_std": 0.971
+          },
+          {
+            "logger_total_timesteps": 6144,
+            "rounded_mean_std": 0.973
+          },
+          {
+            "logger_total_timesteps": 7168,
+            "rounded_mean_std": 0.973
+          },
+          {
+            "logger_total_timesteps": 8192,
+            "rounded_mean_std": 0.975
+          },
+          {
+            "logger_total_timesteps": 9216,
+            "rounded_mean_std": 0.963
+          },
+          {
+            "logger_total_timesteps": 10240,
+            "rounded_mean_std": 0.952
+          },
+          {
+            "logger_total_timesteps": 11264,
+            "rounded_mean_std": 0.951
+          },
+          {
+            "logger_total_timesteps": 12288,
+            "rounded_mean_std": 0.943
+          },
+          {
+            "logger_total_timesteps": 13312,
+            "rounded_mean_std": 0.946
+          },
+          {
+            "logger_total_timesteps": 14336,
+            "rounded_mean_std": 0.944
+          },
+          {
+            "logger_total_timesteps": 15360,
+            "rounded_mean_std": 0.935
+          },
+          {
+            "logger_total_timesteps": 16384,
+            "rounded_mean_std": 0.934
+          },
+          {
+            "logger_total_timesteps": 17408,
+            "rounded_mean_std": 0.936
+          },
+          {
+            "logger_total_timesteps": 18432,
+            "rounded_mean_std": 0.943
+          },
+          {
+            "logger_total_timesteps": 19456,
+            "rounded_mean_std": 0.94
+          },
+          {
+            "logger_total_timesteps": 20480,
+            "rounded_mean_std": 0.945
+          }
+        ]
+      },
+      "deploy": {
+        "requested_laps": 1,
+        "completed_laps": 0,
+        "complete": false,
+        "status": "timeout",
+        "dnf": false,
+        "timeout": true,
+        "failure_event": null,
+        "lap_times": [],
+        "best_lap_time": null,
+        "mean_lap_time": null,
+        "median_lap_time": null,
+        "lap_time_std": null,
+        "steps": 600,
+        "elapsed_s": 30.00000000000029,
+        "progress": 0.06301431996286157,
+        "valid_progress": 0.06301431996286157,
+        "min_margin_m": 0.0594220371983525,
+        "env_terminated": false,
+        "env_truncated": false,
+        "seed": 2,
+        "environment_reward": 0.6301431996286139,
+        "checkpoint_sha256": "d1126d9e6d3bae7d12a35bacfd181759805afac7f5ac45045fa44ed191f9fd84",
+        "algorithm": "SB3 PPO",
+        "observation": {
+          "preview_m": [
+            0.0,
+            0.1,
+            0.2,
+            0.35,
+            0.5,
+            0.75,
+            1.0,
+            1.5,
+            2.0
+          ]
+        },
+        "task": {
+          "lap_time_limit_s": 30.0
+        },
+        "training_steps": 20480,
+        "total_interaction_steps_including_this_deploy": 21080,
+        "evaluation_environment": {
+          "schema_version": 1,
+          "git_commit": null,
+          "git_branch": null,
+          "git_dirty": null,
+          "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+          "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "versions": {
+            "numpy": "2.5.5",
+            "scipy": "1.17.0",
+            "pandas": "2.2.3",
+            "gymnasium": "1.2.3",
+            "stable-baselines3": "2.7.1",
+            "torch": "2.6.0+cpu"
+          },
+          "torch_threads": 9,
+          "environment": {
+            "spec_version": "1.0.0",
+            "physics_id": "sim_model:v1",
+            "obs": [
+              "x",
+              "y",
+              "yaw",
+              "vx",
+              "vy",
+              "yaw_rate",
+              "progress"
+            ],
+            "action": [
+              "throttle",
+              "steer"
+            ]
+          },
+          "track": "default",
+          "track_sha256": "9ef1d37483d0f370647fea53860b2907899e18de9b76181261d401627d57d3cb",
+          "dt": 0.05,
+          "environment_time_limit_s": 30.05
+        }
+      }
+    },
+    {
+      "config": {
+        "schema_version": 1,
+        "git_commit": null,
+        "git_branch": null,
+        "git_dirty": null,
+        "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "versions": {
+          "numpy": "2.5.5",
+          "scipy": "1.17.0",
+          "pandas": "2.2.3",
+          "gymnasium": "1.2.3",
+          "stable-baselines3": "2.7.1",
+          "torch": "2.6.0+cpu"
+        },
+        "torch_threads": 1,
+        "environment": {
+          "spec_version": "1.0.0",
+          "physics_id": "sim_model:v1",
+          "obs": [
+            "x",
+            "y",
+            "yaw",
+            "vx",
+            "vy",
+            "yaw_rate",
+            "progress"
+          ],
+          "action": [
+            "throttle",
+            "steer"
+          ]
+        },
+        "track": "default",
+        "track_sha256": "9ef1d37483d0f370647fea53860b2907899e18de9b76181261d401627d57d3cb",
+        "dt": 0.05,
+        "environment_time_limit_s": 30.05,
+        "algorithm": "SB3 PPO",
+        "seed": 3,
+        "observation": {
+          "preview_m": [
+            0.0,
+            0.1,
+            0.2,
+            0.35,
+            0.5,
+            0.75,
+            1.0,
+            1.5,
+            2.0
+          ]
+        },
+        "task": {
+          "lap_time_limit_s": 30.0
+        },
+        "policy": {
+          "net_arch": {
+            "pi": [
+              64,
+              64
+            ],
+            "vf": [
+              64,
+              64
+            ]
+          },
+          "activation": "Tanh"
+        },
+        "hyperparams": {
+          "learning_rate": 0.0003,
+          "n_steps": 1024,
+          "batch_size": 64,
+          "n_epochs": 10,
+          "gamma": 1.0,
+          "gae_lambda": 0.95,
+          "clip_range": 0.2,
+          "ent_coef": 0.0,
+          "vf_coef": 0.5,
+          "max_grad_norm": 0.5,
+          "use_sde": false
+        },
+        "requested_training_steps": 20480,
+        "device": "cpu",
+        "reward": "one_lap_progress_and_time_v1",
+        "initial_conditions": "default reset"
+      },
+      "checkpoint_sha256": "a03eb16b0ff1e365d5df7c596bbd2a48924893811324a1cd28972b53dc05712e",
+      "training_steps": 20480,
+      "training_terminal_episode_counts": {
+        "failure": 476,
+        "timeout": 4
+      },
+      "training_best_valid_lap_time": null,
+      "training_max_terminal_valid_progress": 0.09315943903901971,
+      "final_sigma": {
+        "throttle": 0.9537182450294495,
+        "steer": 0.870037853717804
+      },
+      "sigma_trajectory": {
+        "kind": "rounded_sb3_console_mean",
+        "values": [
+          {
+            "logger_total_timesteps": 2048,
+            "rounded_mean_std": 1.01
+          },
+          {
+            "logger_total_timesteps": 3072,
+            "rounded_mean_std": 1.01
+          },
+          {
+            "logger_total_timesteps": 4096,
+            "rounded_mean_std": 1.02
+          },
+          {
+            "logger_total_timesteps": 5120,
+            "rounded_mean_std": 1.0
+          },
+          {
+            "logger_total_timesteps": 6144,
+            "rounded_mean_std": 0.995
+          },
+          {
+            "logger_total_timesteps": 7168,
+            "rounded_mean_std": 0.989
+          },
+          {
+            "logger_total_timesteps": 8192,
+            "rounded_mean_std": 0.984
+          },
+          {
+            "logger_total_timesteps": 9216,
+            "rounded_mean_std": 0.973
+          },
+          {
+            "logger_total_timesteps": 10240,
+            "rounded_mean_std": 0.968
+          },
+          {
+            "logger_total_timesteps": 11264,
+            "rounded_mean_std": 0.964
+          },
+          {
+            "logger_total_timesteps": 12288,
+            "rounded_mean_std": 0.958
+          },
+          {
+            "logger_total_timesteps": 13312,
+            "rounded_mean_std": 0.943
+          },
+          {
+            "logger_total_timesteps": 14336,
+            "rounded_mean_std": 0.937
+          },
+          {
+            "logger_total_timesteps": 15360,
+            "rounded_mean_std": 0.923
+          },
+          {
+            "logger_total_timesteps": 16384,
+            "rounded_mean_std": 0.925
+          },
+          {
+            "logger_total_timesteps": 17408,
+            "rounded_mean_std": 0.927
+          },
+          {
+            "logger_total_timesteps": 18432,
+            "rounded_mean_std": 0.922
+          },
+          {
+            "logger_total_timesteps": 19456,
+            "rounded_mean_std": 0.915
+          },
+          {
+            "logger_total_timesteps": 20480,
+            "rounded_mean_std": 0.91
+          }
+        ]
+      },
+      "deploy": {
+        "requested_laps": 1,
+        "completed_laps": 0,
+        "complete": false,
+        "status": "failure",
+        "dnf": true,
+        "timeout": false,
+        "failure_event": "off_track",
+        "lap_times": [],
+        "best_lap_time": null,
+        "mean_lap_time": null,
+        "median_lap_time": null,
+        "lap_time_std": null,
+        "steps": 488,
+        "elapsed_s": 24.40000000000021,
+        "progress": 0.07853856015217643,
+        "valid_progress": 0.07852210240550027,
+        "min_margin_m": -5.2730590805072364e-05,
+        "env_terminated": true,
+        "env_truncated": false,
+        "seed": 3,
+        "environment_reward": -9.214614398478234,
+        "checkpoint_sha256": "a03eb16b0ff1e365d5df7c596bbd2a48924893811324a1cd28972b53dc05712e",
+        "algorithm": "SB3 PPO",
+        "observation": {
+          "preview_m": [
+            0.0,
+            0.1,
+            0.2,
+            0.35,
+            0.5,
+            0.75,
+            1.0,
+            1.5,
+            2.0
+          ]
+        },
+        "task": {
+          "lap_time_limit_s": 30.0
+        },
+        "training_steps": 20480,
+        "total_interaction_steps_including_this_deploy": 20968,
+        "evaluation_environment": {
+          "schema_version": 1,
+          "git_commit": null,
+          "git_branch": null,
+          "git_dirty": null,
+          "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+          "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "versions": {
+            "numpy": "2.5.5",
+            "scipy": "1.17.0",
+            "pandas": "2.2.3",
+            "gymnasium": "1.2.3",
+            "stable-baselines3": "2.7.1",
+            "torch": "2.6.0+cpu"
+          },
+          "torch_threads": 9,
+          "environment": {
+            "spec_version": "1.0.0",
+            "physics_id": "sim_model:v1",
+            "obs": [
+              "x",
+              "y",
+              "yaw",
+              "vx",
+              "vy",
+              "yaw_rate",
+              "progress"
+            ],
+            "action": [
+              "throttle",
+              "steer"
+            ]
+          },
+          "track": "default",
+          "track_sha256": "9ef1d37483d0f370647fea53860b2907899e18de9b76181261d401627d57d3cb",
+          "dt": 0.05,
+          "environment_time_limit_s": 30.05
+        }
+      }
+    },
+    {
+      "config": {
+        "schema_version": 1,
+        "git_commit": null,
+        "git_branch": null,
+        "git_dirty": null,
+        "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "versions": {
+          "numpy": "2.5.5",
+          "scipy": "1.17.0",
+          "pandas": "2.2.3",
+          "gymnasium": "1.2.3",
+          "stable-baselines3": "2.7.1",
+          "torch": "2.6.0+cpu"
+        },
+        "torch_threads": 1,
+        "environment": {
+          "spec_version": "1.0.0",
+          "physics_id": "sim_model:v1",
+          "obs": [
+            "x",
+            "y",
+            "yaw",
+            "vx",
+            "vy",
+            "yaw_rate",
+            "progress"
+          ],
+          "action": [
+            "throttle",
+            "steer"
+          ]
+        },
+        "track": "default",
+        "track_sha256": "9ef1d37483d0f370647fea53860b2907899e18de9b76181261d401627d57d3cb",
+        "dt": 0.05,
+        "environment_time_limit_s": 30.05,
+        "algorithm": "SB3 PPO",
+        "seed": 4,
+        "observation": {
+          "preview_m": [
+            0.0,
+            0.1,
+            0.2,
+            0.35,
+            0.5,
+            0.75,
+            1.0,
+            1.5,
+            2.0
+          ]
+        },
+        "task": {
+          "lap_time_limit_s": 30.0
+        },
+        "policy": {
+          "net_arch": {
+            "pi": [
+              64,
+              64
+            ],
+            "vf": [
+              64,
+              64
+            ]
+          },
+          "activation": "Tanh"
+        },
+        "hyperparams": {
+          "learning_rate": 0.0003,
+          "n_steps": 1024,
+          "batch_size": 64,
+          "n_epochs": 10,
+          "gamma": 1.0,
+          "gae_lambda": 0.95,
+          "clip_range": 0.2,
+          "ent_coef": 0.0,
+          "vf_coef": 0.5,
+          "max_grad_norm": 0.5,
+          "use_sde": false
+        },
+        "requested_training_steps": 20480,
+        "device": "cpu",
+        "reward": "one_lap_progress_and_time_v1",
+        "initial_conditions": "default reset"
+      },
+      "checkpoint_sha256": "67718c9453f31f59edee2774e71f4b4ba9574cde0e552d6fd910852f22633aea",
+      "training_steps": 20480,
+      "training_terminal_episode_counts": {
+        "failure": 64,
+        "timeout": 19
+      },
+      "training_best_valid_lap_time": null,
+      "training_max_terminal_valid_progress": 0.044505869648322115,
+      "final_sigma": {
+        "throttle": 0.9241338968276978,
+        "steer": 0.9447948336601257
+      },
+      "sigma_trajectory": {
+        "kind": "rounded_sb3_console_mean",
+        "values": [
+          {
+            "logger_total_timesteps": 2048,
+            "rounded_mean_std": 0.996
+          },
+          {
+            "logger_total_timesteps": 3072,
+            "rounded_mean_std": 0.997
+          },
+          {
+            "logger_total_timesteps": 4096,
+            "rounded_mean_std": 0.983
+          },
+          {
+            "logger_total_timesteps": 5120,
+            "rounded_mean_std": 0.969
+          },
+          {
+            "logger_total_timesteps": 6144,
+            "rounded_mean_std": 0.975
+          },
+          {
+            "logger_total_timesteps": 7168,
+            "rounded_mean_std": 0.972
+          },
+          {
+            "logger_total_timesteps": 8192,
+            "rounded_mean_std": 0.972
+          },
+          {
+            "logger_total_timesteps": 9216,
+            "rounded_mean_std": 0.961
+          },
+          {
+            "logger_total_timesteps": 10240,
+            "rounded_mean_std": 0.956
+          },
+          {
+            "logger_total_timesteps": 11264,
+            "rounded_mean_std": 0.959
+          },
+          {
+            "logger_total_timesteps": 12288,
+            "rounded_mean_std": 0.947
+          },
+          {
+            "logger_total_timesteps": 13312,
+            "rounded_mean_std": 0.954
+          },
+          {
+            "logger_total_timesteps": 14336,
+            "rounded_mean_std": 0.951
+          },
+          {
+            "logger_total_timesteps": 15360,
+            "rounded_mean_std": 0.953
+          },
+          {
+            "logger_total_timesteps": 16384,
+            "rounded_mean_std": 0.945
+          },
+          {
+            "logger_total_timesteps": 17408,
+            "rounded_mean_std": 0.937
+          },
+          {
+            "logger_total_timesteps": 18432,
+            "rounded_mean_std": 0.933
+          },
+          {
+            "logger_total_timesteps": 19456,
+            "rounded_mean_std": 0.932
+          },
+          {
+            "logger_total_timesteps": 20480,
+            "rounded_mean_std": 0.929
+          }
+        ]
+      },
+      "deploy": {
+        "requested_laps": 1,
+        "completed_laps": 0,
+        "complete": false,
+        "status": "failure",
+        "dnf": true,
+        "timeout": false,
+        "failure_event": "off_track",
+        "lap_times": [],
+        "best_lap_time": null,
+        "mean_lap_time": null,
+        "median_lap_time": null,
+        "lap_time_std": null,
+        "steps": 401,
+        "elapsed_s": 20.05000000000015,
+        "progress": 0.04736961679334446,
+        "valid_progress": 0.047320852802485366,
+        "min_margin_m": -2.9650310841622396e-05,
+        "env_terminated": true,
+        "env_truncated": false,
+        "seed": 4,
+        "environment_reward": -9.526303832066555,
+        "checkpoint_sha256": "67718c9453f31f59edee2774e71f4b4ba9574cde0e552d6fd910852f22633aea",
+        "algorithm": "SB3 PPO",
+        "observation": {
+          "preview_m": [
+            0.0,
+            0.1,
+            0.2,
+            0.35,
+            0.5,
+            0.75,
+            1.0,
+            1.5,
+            2.0
+          ]
+        },
+        "task": {
+          "lap_time_limit_s": 30.0
+        },
+        "training_steps": 20480,
+        "total_interaction_steps_including_this_deploy": 20881,
+        "evaluation_environment": {
+          "schema_version": 1,
+          "git_commit": null,
+          "git_branch": null,
+          "git_dirty": null,
+          "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+          "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "versions": {
+            "numpy": "2.5.5",
+            "scipy": "1.17.0",
+            "pandas": "2.2.3",
+            "gymnasium": "1.2.3",
+            "stable-baselines3": "2.7.1",
+            "torch": "2.6.0+cpu"
+          },
+          "torch_threads": 9,
+          "environment": {
+            "spec_version": "1.0.0",
+            "physics_id": "sim_model:v1",
+            "obs": [
+              "x",
+              "y",
+              "yaw",
+              "vx",
+              "vy",
+              "yaw_rate",
+              "progress"
+            ],
+            "action": [
+              "throttle",
+              "steer"
+            ]
+          },
+          "track": "default",
+          "track_sha256": "9ef1d37483d0f370647fea53860b2907899e18de9b76181261d401627d57d3cb",
+          "dt": 0.05,
+          "environment_time_limit_s": 30.05
+        }
+      }
+    }
+  ]
+}

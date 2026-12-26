@@ -31,6 +31,8 @@ step budget to be divisible by `--n-steps`; e.g. for 50,000 steps use
 `--n-steps 500 --batch-size 50`. The run directory stores configuration,
 dependency versions, commit identifier (if in a Git checkout), all
 physical transitions, checkpoint hash and counted training interactions.
+`policy_std.jsonl` stores the throttle/steer Gaussian standard deviations
+at the start of each rollout and after the final update.
 Deploy writes separate transition logs and metrics. Each deployment
 reports its own interaction count; aggregate all separate assessments
 if they are used for training decisions. The adapter logs the action
@@ -47,6 +49,8 @@ evaluation contract.
 
 Verified with the repository requirements satisfied: Python 3.12.16, NumPy 2.5.5,
 SciPy 1.17.0, pandas 2.2.3, Gymnasium 1.2.3, Matplotlib 3.10.8,
-SB3 2.7.1 and PyTorch 2.6.0+cpu. All 16 tests passed, followed by a
+SB3 2.7.1 and PyTorch 2.6.0+cpu. All 16 original tests passed, followed by a
 64-step PPO training, checkpoint save/load and deterministic deployment smoke test.
 The smoke test establishes interface operation only, not controller quality.
+
+The first five-seed pilot is recorded in [pilot-20480.md](../../docs/physics-ai/pilot-20480.md).

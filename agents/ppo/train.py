@@ -75,6 +75,7 @@ def train(args):
     import torch
     from stable_baselines3 import PPO
     from stable_baselines3.common.monitor import Monitor
+    from stable_baselines3.common.callbacks import BaseCallback
 
     if args.steps <= 0 or args.n_steps < 2 or args.steps % args.n_steps:
         raise ValueError("--steps must be a positive multiple of --n-steps (exact budget)")
@@ -106,7 +107,30 @@ def train(args):
         "initial_conditions": "default reset",
     }
     write_json(run / "config.json", config)
-    with (run / "train.jsonl").open("w") as log:
+    class ActionStdLogger(BaseCallback):
+        """Record the actual learned diagonal Gaussian scale, without sampling."""
+        def __init__(self, stream):
+            super().__init__()
+            self.stream = stream
+
+        def record(self, event):
+            std = self.model.policy.log_std.detach().exp().cpu().tolist()
+            self.stream.write(json.dumps({
+                "event": event, "training_steps": self.model.num_timesteps,
+                "sigma": dict(zip(raw.ACT_SCHEMA, std)),
+            }, allow_nan=False) + "\n")
+            self.stream.flush()
+
+        def _on_rollout_start(self):
+            self.record("rollout_start")
+
+        def _on_step(self):
+            return True
+
+        def _on_training_end(self):
+            self.record("training_end")
+
+    with (run / "train.jsonl").open("w") as log, (run / "policy_std.jsonl").open("w") as std_log:
         adapter = OneLapTrainingEnv(raw, observation, task,
                                     on_transition=lambda item: log.write(json.dumps(item, allow_nan=False) + "\n"))
         env = Monitor(adapter, filename=str(run / "ppo"))
@@ -116,7 +140,7 @@ def train(args):
                 policy_kwargs=dict(net_arch=config["policy"]["net_arch"], activation_fn=torch.nn.Tanh),
                 **hyperparams,
             )
-            model.learn(total_timesteps=args.steps)
+            model.learn(total_timesteps=args.steps, callback=ActionStdLogger(std_log))
             if model.num_timesteps != args.steps or adapter.total_steps != args.steps:
                 raise RuntimeError("Physical interaction count does not match the declared budget")
             model.save(str(run / "model"))

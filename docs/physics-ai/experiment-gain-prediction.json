@@ -1,0 +1,463 @@
+{
+  "plan": {
+    "name": "retrospective blocked learning-gain prediction v1",
+    "source_sha256": {
+      "B_plan": "e7efb1c192ee1410c62cf2092167ccf3401039aa445817f305a658074aff0b99",
+      "B_summary": "f32c35bdd865e5d8b9c696385bd81205ad249db6e91fad9c7e5f9bd3c76c8faf",
+      "transfer_summary": "6649d5d9f7cd192835103d7f7aebc9c7223c7c6604fa26e52f88d5699d9e4dfb"
+    },
+    "new_physical_budget": 0,
+    "case_count": 12,
+    "block_count": 6,
+    "validation": "leave one entire anchor/duration block out (two learning-gain labels)",
+    "features": {
+      "direction_only": [
+        "throttle_request",
+        "steer_request"
+      ],
+      "response_only": [
+        "predicted_progress_change",
+        "predicted_min_margin_change_m"
+      ],
+      "direction_and_response": [
+        "throttle_request",
+        "steer_request",
+        "predicted_progress_change",
+        "predicted_min_margin_change_m"
+      ]
+    },
+    "ridge": 1.0,
+    "normalization": "training fold mean and standard deviation",
+    "primary": "response_only",
+    "gate": "primary RMSE >=10% lower than both mean and direction-only; more pair-ranking wins than B local rule",
+    "label": "post-update deterministic deployment score minus measured original reference",
+    "observed_trial_score_oracle": "descriptive only; unavailable before the trial",
+    "git_commit": null,
+    "git_branch": null
+  },
+  "new_physical_steps": 0,
+  "wall_seconds": 0.0077243979999366275,
+  "results": {
+    "rmse": {
+      "train_mean": 0.0020467621198683116,
+      "direction_only": 0.0023630849806814385,
+      "response_only": 0.0023604482323079006,
+      "direction_and_response": 0.0029083127950773474
+    },
+    "rmse_reduction_vs_train_mean": {
+      "train_mean": 0.0,
+      "direction_only": -0.154547935855623,
+      "response_only": -0.1532596824001078,
+      "direction_and_response": -0.4209334669846576
+    },
+    "primary_rmse_reduction_vs_direction_only": 0.0011158076815238616,
+    "pair_rankings": {
+      "train_mean": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 6,
+        "chosen_gains": [
+          0.0006502086360324275,
+          0.0013555204632786089,
+          0.0021868870111518973,
+          0.0009648554772008974,
+          -0.000984378819981653,
+          0.0025870192420714908
+        ],
+        "mean_chosen_verified_gain": 0.0011266853349589448
+      },
+      "direction_only": {
+        "wins": 4,
+        "losses": 2,
+        "ties": 0,
+        "chosen_gains": [
+          -0.0003232551328636868,
+          0.0015430078448961243,
+          0.0015838515215364363,
+          0.001125974211015332,
+          0.0016477230808638055,
+          0.004886587578994697
+        ],
+        "mean_chosen_verified_gain": 0.0017439815174071182
+      },
+      "response_only": {
+        "wins": 3,
+        "losses": 3,
+        "ties": 0,
+        "chosen_gains": [
+          -0.0003232551328636868,
+          0.0011680330816610934,
+          0.0015838515215364363,
+          0.001125974211015332,
+          0.0016477230808638055,
+          0.004886587578994697
+        ],
+        "mean_chosen_verified_gain": 0.001681485723534613
+      },
+      "direction_and_response": {
+        "wins": 3,
+        "losses": 3,
+        "ties": 0,
+        "chosen_gains": [
+          -0.0003232551328636868,
+          0.0015430078448961243,
+          0.0015838515215364363,
+          0.001125974211015332,
+          -0.0036164807208271116,
+          0.004886587578994697
+        ],
+        "mean_chosen_verified_gain": 0.0008666142171252986
+      },
+      "B_local_response_rule": {
+        "wins": 4,
+        "losses": 2,
+        "ties": 0,
+        "chosen_gains": [
+          0.0016236724049285417,
+          0.0011680330816610934,
+          0.0015838515215364363,
+          0.001125974211015332,
+          0.0016477230808638055,
+          0.004886587578994697
+        ],
+        "mean_chosen_verified_gain": 0.0020059736464999845
+      },
+      "observed_trial_score_oracle": {
+        "wins": 5,
+        "losses": 1,
+        "ties": 0,
+        "chosen_gains": [
+          0.0016236724049285417,
+          0.0015430078448961243,
+          0.0015838515215364363,
+          0.001125974211015332,
+          0.0016477230808638055,
+          0.004886587578994697
+        ],
+        "mean_chosen_verified_gain": 0.0020684694403724896
+      }
+    },
+    "provisional_prospective_test_gate": false
+  },
+  "out_of_fold_predictions": [
+    {
+      "block": 0,
+      "method": "selected",
+      "candidate_index": 7,
+      "anchor_step": 4,
+      "duration_steps": 4,
+      "throttle_request": 0.13858192987669296,
+      "steer_request": -0.05740251485476355,
+      "predicted_progress_change": 0.0017068466475529235,
+      "predicted_min_margin_change_m": 0.006999493324483033,
+      "observed_trial_gain": 0.002155262923525414,
+      "observed_verified_gain": 0.0016236724049285417,
+      "predicted_gain": {
+        "train_mean": 0.0012219806747442482,
+        "direction_only": 0.001922686346559275,
+        "response_only": 0.0015514456964304613,
+        "direction_and_response": 0.0019370614002208939
+      },
+      "train_blocks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "block": 0,
+      "method": "uniform",
+      "candidate_index": 6,
+      "anchor_step": 4,
+      "duration_steps": 4,
+      "throttle_request": 0.0574025148547635,
+      "steer_request": -0.138581929876693,
+      "predicted_progress_change": 7.841646686643233e-05,
+      "predicted_min_margin_change_m": 0.021230866006195226,
+      "observed_trial_gain": 0.0014585446752694159,
+      "observed_verified_gain": -0.0003232551328636868,
+      "predicted_gain": {
+        "train_mean": 0.0012219806747442482,
+        "direction_only": 0.002840168798778302,
+        "response_only": 0.00189856689952084,
+        "direction_and_response": 0.0027790531594675937
+      },
+      "train_blocks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "block": 1,
+      "method": "selected",
+      "candidate_index": 7,
+      "anchor_step": 4,
+      "duration_steps": 8,
+      "throttle_request": 0.13858192987669296,
+      "steer_request": -0.05740251485476355,
+      "predicted_progress_change": 0.002567830056262905,
+      "predicted_min_margin_change_m": 0.015444032279184464,
+      "observed_trial_gain": -0.001107113029415921,
+      "observed_verified_gain": 0.0011680330816610934,
+      "predicted_gain": {
+        "train_mean": 0.001080918309295012,
+        "direction_only": 0.0016615658639728918,
+        "response_only": 0.0018351118529152375,
+        "direction_and_response": 0.001766450439201794
+      },
+      "train_blocks": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "block": 1,
+      "method": "uniform",
+      "candidate_index": 5,
+      "anchor_step": 4,
+      "duration_steps": 8,
+      "throttle_request": -0.057402514854763546,
+      "steer_request": -0.13858192987669296,
+      "predicted_progress_change": -0.002575470540510229,
+      "predicted_min_margin_change_m": 0.031220402488289695,
+      "observed_trial_gain": 0.0009162741099577182,
+      "observed_verified_gain": 0.0015430078448961243,
+      "predicted_gain": {
+        "train_mean": 0.001080918309295012,
+        "direction_only": 0.0020971059888382454,
+        "response_only": 0.0017249418584443822,
+        "direction_and_response": 0.0020789498817478822
+      },
+      "train_blocks": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "block": 2,
+      "method": "selected",
+      "candidate_index": 7,
+      "anchor_step": 8,
+      "duration_steps": 4,
+      "throttle_request": 0.13858192987669296,
+      "steer_request": -0.05740251485476355,
+      "predicted_progress_change": 0.0017597752270610998,
+      "predicted_min_margin_change_m": 0.008395700424069036,
+      "observed_trial_gain": 0.0017612467745477811,
+      "observed_verified_gain": 0.0015838515215364363,
+      "predicted_gain": {
+        "train_mean": 0.0009146449997203543,
+        "direction_only": 0.0016813834164489147,
+        "response_only": 0.0012916149202337047,
+        "direction_and_response": 0.001800301376628509
+      },
+      "train_blocks": [
+        0,
+        1,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "block": 2,
+      "method": "uniform",
+      "candidate_index": 4,
+      "anchor_step": 8,
+      "duration_steps": 4,
+      "throttle_request": -0.13858192987669302,
+      "steer_request": -0.05740251485476345,
+      "predicted_progress_change": -0.00223496287627696,
+      "predicted_min_margin_change_m": 0.015635350183322017,
+      "observed_trial_gain": 0.0009336824839733249,
+      "observed_verified_gain": 0.0027899225007673584,
+      "predicted_gain": {
+        "train_mean": 0.0009146449997203543,
+        "direction_only": -0.0005238877193840027,
+        "response_only": 0.0006245710537623938,
+        "direction_and_response": -0.0007109102035081727
+      },
+      "train_blocks": [
+        0,
+        1,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "block": 3,
+      "method": "selected",
+      "candidate_index": 7,
+      "anchor_step": 8,
+      "duration_steps": 8,
+      "throttle_request": 0.13858192987669296,
+      "steer_request": -0.05740251485476355,
+      "predicted_progress_change": 0.0025967193162921474,
+      "predicted_min_margin_change_m": 0.021555455584179123,
+      "observed_trial_gain": 0.0031369552767384207,
+      "observed_verified_gain": 0.001125974211015332,
+      "predicted_gain": {
+        "train_mean": 0.0011590513065105543,
+        "direction_only": 0.001664031205524863,
+        "response_only": 0.0027582127463005495,
+        "direction_and_response": 0.0026136554998708456
+      },
+      "train_blocks": [
+        0,
+        1,
+        2,
+        4,
+        5
+      ]
+    },
+    {
+      "block": 3,
+      "method": "uniform",
+      "candidate_index": 2,
+      "anchor_step": 8,
+      "duration_steps": 8,
+      "throttle_request": -0.057402514854763456,
+      "steer_request": 0.13858192987669302,
+      "predicted_progress_change": 2.8923277941260428e-05,
+      "predicted_min_margin_change_m": -0.06333148413038313,
+      "observed_trial_gain": -0.013823218611962132,
+      "observed_verified_gain": 0.0008037367433864628,
+      "predicted_gain": {
+        "train_mean": 0.0011590513065105543,
+        "direction_only": -0.0017735196914760915,
+        "response_only": -0.0036514471037205508,
+        "direction_and_response": -0.0036536218377172846
+      },
+      "train_blocks": [
+        0,
+        1,
+        2,
+        4,
+        5
+      ]
+    },
+    {
+      "block": 4,
+      "method": "selected",
+      "candidate_index": 7,
+      "anchor_step": 12,
+      "duration_steps": 4,
+      "throttle_request": 0.13858192987669296,
+      "steer_request": -0.05740251485476355,
+      "predicted_progress_change": 0.0018089860369645975,
+      "predicted_min_margin_change_m": 0.0022569503825248527,
+      "observed_trial_gain": 0.0016494104413588978,
+      "observed_verified_gain": 0.0016477230808638055,
+      "predicted_gain": {
+        "train_mean": 0.0015488981659470644,
+        "direction_only": 0.0015434384406265867,
+        "response_only": 0.0014843120133147625,
+        "direction_and_response": 0.001275254501660936
+      },
+      "train_blocks": [
+        0,
+        1,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "block": 4,
+      "method": "uniform",
+      "candidate_index": 2,
+      "anchor_step": 12,
+      "duration_steps": 4,
+      "throttle_request": -0.057402514854763456,
+      "steer_request": 0.13858192987669302,
+      "predicted_progress_change": -0.00017607811925676785,
+      "predicted_min_margin_change_m": -0.027680621309857874,
+      "observed_trial_gain": -0.009243937493660925,
+      "observed_verified_gain": -0.0036164807208271116,
+      "predicted_gain": {
+        "train_mean": 0.0015488981659470644,
+        "direction_only": 0.0012363465771034793,
+        "response_only": 0.0011152105856066421,
+        "direction_and_response": 0.002633768832211075
+      },
+      "train_blocks": [
+        0,
+        1,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "block": 5,
+      "method": "selected",
+      "candidate_index": 7,
+      "anchor_step": 12,
+      "duration_steps": 8,
+      "throttle_request": 0.13858192987669296,
+      "steer_request": -0.05740251485476355,
+      "predicted_progress_change": 0.0014029992676014937,
+      "predicted_min_margin_change_m": 0.032936453169113644,
+      "observed_trial_gain": 0.006771304632710695,
+      "observed_verified_gain": 0.004886587578994697,
+      "predicted_gain": {
+        "train_mean": 0.0008346185535364356,
+        "direction_only": 0.0010398066491811029,
+        "response_only": 0.0015144580611904726,
+        "direction_and_response": 0.0007131071657889749
+      },
+      "train_blocks": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "block": 5,
+      "method": "uniform",
+      "candidate_index": 0,
+      "anchor_step": 12,
+      "duration_steps": 8,
+      "throttle_request": 0.13858192987669302,
+      "steer_request": 0.05740251485476346,
+      "predicted_progress_change": 0.00562331449550549,
+      "predicted_min_margin_change_m": -0.04971992322736785,
+      "observed_trial_gain": -0.007055027634453509,
+      "observed_verified_gain": 0.0002874509051482843,
+      "predicted_gain": {
+        "train_mean": 0.0008346185535364356,
+        "direction_only": 1.7070611868975514e-06,
+        "response_only": -0.00031827859430409906,
+        "direction_and_response": 0.0006414576655568474
+      },
+      "train_blocks": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "limitations": [
+    "retrospective analysis proposed after 12 gain labels already existed",
+    "six blocks at the same failing actor and course/reset; A responses for all tested contexts were available",
+    "the B source choices were not uniform samples of every possible candidate",
+    "direction-only control is necessary because all B model-selected directions were identical",
+    "no prospective selection, unseen-controller generalization, or iterative learning-efficiency result"
+  ]
+}

@@ -128,3 +128,5 @@ update diagnostics, assessment history and scores. The raw histories
 and checkpoints are not committed. This diagnostic was run against the
 staged source snapshot based on commit
 `38dcc4622d2b703cd4946a8785965a2e44ba6cd9` plus this implementation.
+
+Follow-up: [blocked learning-gain prediction diagnostic](experiment-gain-prediction.md).

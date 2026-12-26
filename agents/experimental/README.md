@@ -97,3 +97,11 @@ module defines the common diagnostic update;
 new physical steps. This is not the iterative from-scratch algorithm:
 no fitting of a learning-gain acquisition model and no best-clone
 selection or subsequent learning was performed.
+
+## Learning-gain prediction
+
+[Retrospective gain-prediction diagnostic](../../docs/physics-ai/experiment-gain-prediction.md):
+`learning_gain.py` and `experiment_gain_prediction.py` fit a small
+pre-trial predictor with blocked validation on the twelve already
+verified updates. The provisional gate failed. No new physical
+interactions or adaptive acquisition/update loop was executed.

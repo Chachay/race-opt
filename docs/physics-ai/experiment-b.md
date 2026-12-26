@@ -124,3 +124,5 @@ The local run directory retains plan, lossless history, pairs and
 summary; raw histories and checkpoints remain uncommitted. Execution
 used the staged source snapshot based on commit
 `94da53ff0fb0acc5f7f2b89f34a91d014dfb463b` plus this implementation.
+
+Follow-up: [exploration-to-control transfer diagnostic](experiment-transfer.md).

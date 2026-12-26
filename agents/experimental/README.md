@@ -57,8 +57,9 @@ Add a multiscale time-intervention prior, energy-matched independent and
 correlated sampling, held-out response identification and uncertainty tests.
 Only then evaluate whether learned intervention sampling improves yield and
 whether the improvement transfers to a new, exploration-free controller.
-A local response estimator and bounded selection diagnostic now exist;
-no experimental policy updater or adaptive exploration distribution exists yet.
+A local response estimator, bounded selection diagnostic and provisional
+self-imitation transfer updater now exist; no adaptive exploration
+distribution or iterative training loop exists yet.
 
 See [specification](../../docs/physics-ai/spec.md) and
 [experiment protocol](../../docs/physics-ai/experiment-protocol.md).
@@ -84,3 +85,15 @@ whole-task outcomes. The implementation reuses the A reference and A
 training-only fit, locks every choice before B interactions, and caps
 new physical interactions at 7,200. It is a fixed selection diagnostic,
 not an adaptive exploration or controller-training algorithm.
+
+## Exploration-to-control transfer
+
+[Transfer diagnostic results](../../docs/physics-ai/experiment-transfer.md)
+use all twelve measured B histories, independently cloned controllers,
+one fixed ungated self-imitation update with reference preservation, and
+a deterministic evaluation of each updated actor. The `policy_update.py`
+module defines the common diagnostic update;
+`experiment_transfer.py` runs the paired diagnostic with a hard cap on
+new physical steps. This is not the iterative from-scratch algorithm:
+no fitting of a learning-gain acquisition model and no best-clone
+selection or subsequent learning was performed.

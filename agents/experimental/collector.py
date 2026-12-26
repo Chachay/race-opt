@@ -55,10 +55,10 @@ class FixedPolicyCollector:
         return (self.policy_id, self.track_id, seed, self.dt, self.observation.preview_m,
                 self.task.lap_time_limit_s, self.environment_spec)
 
-    def collect_reference(self, seed=0):
-        return self._rollout(seed)
+    def collect_reference(self, seed=0, *, max_steps=None):
+        return self._rollout(seed, step_limit=max_steps)
 
-    def collect_trial(self, reference_id, intervention):
+    def collect_trial(self, reference_id, intervention, *, horizon_steps=None):
         reference = self.history.get(reference_id)
         if reference.reference_id is not None:
             raise ValueError("Trials must refer to an exploration-free reference")
@@ -68,9 +68,19 @@ class FixedPolicyCollector:
         if available < 1:
             raise ValueError("Intervention must start before the reference terminates")
         support = min(available, intervention.requested_steps)
-        return self._rollout(reference.seed, reference, intervention, support)
+        step_limit = None
+        if horizon_steps is not None:
+            if not isinstance(horizon_steps, int) or horizon_steps < 1:
+                raise ValueError("horizon_steps must be a positive integer")
+            support = min(support, horizon_steps)
+            step_limit = intervention.start_step + horizon_steps
+        return self._rollout(reference.seed, reference, intervention, support,
+                             step_limit=step_limit)
 
-    def _rollout(self, seed, reference=None, intervention=None, support=0):
+    def _rollout(self, seed, reference=None, intervention=None, support=0, *,
+                 step_limit=None):
+        if step_limit is not None and (not isinstance(step_limit, int) or step_limit < 1):
+            raise ValueError("step_limit must be a positive integer")
         env, policy = self.env, self.policy
         if policy.fingerprint() != self.policy_id:
             raise RuntimeError("Frozen controller parameters were modified")
@@ -88,7 +98,7 @@ class FixedPolicyCollector:
                                center_margin(env.track_view(), obs, info))
 
         samples.append(sample(obs, info))
-        while not tracker.done:
+        while not tracker.done and (step_limit is None or len(transitions) < step_limit):
             # The learned policy reacts to the current trial state, not to a
             # replay of reference actions. Residual is independent of policy.
             nominal = np.asarray(policy.act(env, obs, info), dtype=np.float32)
@@ -109,13 +119,16 @@ class FixedPolicyCollector:
 
         if policy.fingerprint() != self.policy_id:
             raise RuntimeError("Controller parameters changed during collection")
+        outcome = tracker.outcome.metrics()
+        task_score = race_score(tracker.outcome, self.task) if tracker.done else None
+        if not tracker.done:
+            outcome.update(status="censored", censored=True)
         rollout = Rollout(
             self.history.next_id(), self.policy_id, self.track_id, seed, self.dt,
             self.observation.preview_m, self.task.lap_time_limit_s, self.environment_spec,
-            tuple(samples), tuple(transitions), tracker.outcome.metrics(),
-            race_score(tracker.outcome, self.task),
+            tuple(samples), tuple(transitions), outcome, task_score,
             reference.rollout_id if reference is not None else None,
-            intervention, support,
+            intervention, support, step_limit=step_limit,
         )
         if reference is not None:
             rollout = replace(rollout, prefix_matched=matching_prefix(

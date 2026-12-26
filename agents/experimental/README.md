@@ -63,3 +63,14 @@ See [specification](../../docs/physics-ai/spec.md) and
 [experiment protocol](../../docs/physics-ai/experiment-protocol.md).
 
 Initial descriptive results: [pilot](../../docs/physics-ai/pilot-20480.md).
+
+## Bounded experiment A
+
+See [experiment A results](../../docs/physics-ai/experiment-a.md). It fits
+per-anchor/duration masked linear ridge responses on 54 training probes,
+then predicts 18 withheld directions; the reference and local windows are
+subject to an explicit physical-step cap. A bounded observation is marked
+`censored` rather than assigning it a full-lap reward.
+`response_model.py` implements the local fit, and `experiment_a.py` contains
+the fixed design, fitting, scoring and budget checks. Experiment B is not
+implemented or run here.

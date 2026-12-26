@@ -56,6 +56,31 @@ class ExperimentalHistoryTest(unittest.TestCase):
             self.assertEqual(restored.rollouts, history.rollouts)
             self.assertEqual(restored.total_steps, history.total_steps)
 
+    def test_censored_step_limit_is_not_task_outcome(self):
+        ref = self.collector.collect_reference(max_steps=6)
+        self.assertEqual(ref.steps, 6)
+        self.assertEqual(ref.outcome["status"], "censored")
+        self.assertIsNone(ref.task_score)
+        self.assertFalse(ref.outcome["dnf"])
+        self.assertFalse(ref.outcome["timeout"])
+        trial = self.collector.collect_trial(ref.rollout_id, Intervention(1, [(0., .1)] * 5),
+                                            horizon_steps=3)
+        self.assertEqual(trial.steps, 4)
+        self.assertEqual(trial.support_steps, 3)
+        self.assertEqual(trial.outcome["status"], "censored")
+        self.assertIsNone(trial.task_score)
+        self.assertTrue(trial.prefix_matched)
+        response = self.collector.history.response(trial.rollout_id, horizon_steps=3)
+        self.assertIsNone(response.delta_score)
+        self.assertIsNone(response.delta_min_margin_m)
+        self.assertIsNone(response.delta_valid_progress)
+        self.assertTrue(response.matched_mask.all())
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "history.json"
+            self.collector.history.save(path)
+            result = History.load(path)
+            self.assertEqual(result.rollouts, self.collector.history.rollouts)
+
     def test_nonzero_intervention_clips_and_preserves_prefix(self):
         ref = self.collector.collect_reference()
         anchor = 2

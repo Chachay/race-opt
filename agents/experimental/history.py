@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-HISTORY_SCHEMA_VERSION = 1
+HISTORY_SCHEMA_VERSION = 2
 
 
 def vector(values):
@@ -87,11 +87,12 @@ class Rollout:
     samples: tuple[StateSample, ...]
     transitions: tuple[Transition, ...]
     outcome: dict
-    task_score: float
+    task_score: float | None
     reference_id: str | None = None
     intervention: Intervention | None = None
     support_steps: int = 0
     prefix_matched: bool | None = None
+    step_limit: int | None = None
 
     def __post_init__(self):
         object.__setattr__(self, "preview_m", vector(self.preview_m))
@@ -101,6 +102,14 @@ class Rollout:
             raise ValueError("A rollout requires exactly one more state than transitions")
         if self.outcome["steps"] != self.steps:
             raise ValueError("Physical interaction count does not match transitions")
+        if self.step_limit is not None:
+            if not isinstance(self.step_limit, int) or self.step_limit < 1 or self.steps > self.step_limit:
+                raise ValueError("Invalid rollout step limit")
+        if self.outcome["status"] == "censored":
+            if self.step_limit != self.steps or self.task_score is not None:
+                raise ValueError("Censored rollouts cannot claim a terminal task score")
+        elif self.task_score is None:
+            raise ValueError("Terminal rollouts require a task score")
         if self.reference_id is None:
             if self.intervention is not None or self.support_steps or self.prefix_matched is not None:
                 raise ValueError("Reference rollout cannot contain intervention metadata")
@@ -188,9 +197,9 @@ class MotionResponse:
     reference_mask: np.ndarray
     trial_mask: np.ndarray
     delta_states: np.ndarray
-    delta_score: float
-    delta_min_margin_m: float
-    delta_valid_progress: float
+    delta_score: float | None
+    delta_min_margin_m: float | None
+    delta_valid_progress: float | None
     delta_lap_time_s: float | None
 
     @property
@@ -230,11 +239,14 @@ def motion_response(reference, trial, *, horizon_steps=None):
     delta[~(rm & tm)] = np.nan
     ref_lap = reference.outcome["best_lap_time"]
     trial_lap = trial.outcome["best_lap_time"]
+    # A cutoff is not a whole task outcome. Local response samples remain
+    # usable; do not compare partial progress/minimum margin with full laps.
+    full_pair = trial.task_score is not None and reference.task_score is not None
     return MotionResponse(
         np.arange(horizon_steps + 1) * reference.dt, ref, test, rm, tm, delta,
-        trial.task_score - reference.task_score,
-        trial.outcome["min_margin_m"] - reference.outcome["min_margin_m"],
-        trial.outcome["valid_progress"] - reference.outcome["valid_progress"],
+        trial.task_score - reference.task_score if full_pair else None,
+        trial.outcome["min_margin_m"] - reference.outcome["min_margin_m"] if full_pair else None,
+        trial.outcome["valid_progress"] - reference.outcome["valid_progress"] if full_pair else None,
         trial_lap - ref_lap if ref_lap is not None and trial_lap is not None else None,
     )
 
@@ -295,7 +307,7 @@ class History:
     @classmethod
     def load(cls, path):
         data = json.loads(Path(path).read_text())
-        if data["schema_version"] != HISTORY_SCHEMA_VERSION:
+        if data["schema_version"] not in (1, HISTORY_SCHEMA_VERSION):
             raise ValueError("Unsupported history schema version")
         history = cls()
         for record in data["rollouts"]:

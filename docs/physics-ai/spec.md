@@ -18,17 +18,17 @@ Definitions:
 
 ## 2. Mathematical framework
 
-Let \(x_{t+1}=f(x_t,u_t)\), with unknown \(f\), and \(u_t=\pi_\theta(h_t)\), where \(h_t\) is the available observation and optional internal history. A policy and initial condition induce a closed-loop trajectory \(\tau=\mathcal T_f(\pi_\theta)\).
+Let $x_{t+1}=f(x_t,u_t)$, with unknown $f$, and $u_t=\pi_\theta(h_t)$, where $h_t$ is the available observation and optional internal history. A policy and initial condition induce a closed-loop trajectory $\tau=\mathcal T_f(\pi_\theta)$.
 
-A temporary intervention \(z=(a,L,\xi)\) specifies an anchor/start condition \(a\), a duration \(L\), and a coordinated input perturbation \(\xi\). The corresponding modified behavior is \(\tau_z\). The local closed-loop response is
+A temporary intervention $z=(a,L,\xi)$ specifies an anchor/start condition $a$, a duration $L$, and a coordinated input perturbation $\xi$. The corresponding modified behavior is $\tau_z$. The local closed-loop response is
 
-\[
+$
 \delta\tau=\tau_z-\tau_0 \approx \mathcal K_{\theta,c}v,
-\]
+$
 
-where \(c\) denotes the intervention context, \(v\) is the residual input sequence, and \(\tau_0\) is a reference rollout under the same policy and matched initial conditions. For smooth continuous-time dynamics over a finite horizon, the linearized state response is an integral operator that is compact under appropriate regularity assumptions. This motivates measuring effective dimension, but does not establish that useful or constraint-feasible directions have low dimension.
+where $c$ denotes the intervention context, $v$ is the residual input sequence, and $\tau_0$ is a reference rollout under the same policy and matched initial conditions. For smooth continuous-time dynamics over a finite horizon, the linearized state response is an integral operator that is compact under appropriate regularity assumptions. This motivates measuring effective dimension, but does not establish that useful or constraint-feasible directions have low dimension.
 
-Let \(g(\tau)\leq 0\) be task constraints and \(J(\tau)\) a task cost. Locally, \(Dg\,\mathcal K v\) and \(DJ\,\mathcal K v\) characterize constraint and performance responses. A direction may influence performance while leaving an active constraint unchanged to first order. Conversely, a large physical response can be useless or unsafe. No guarantee of finite-amplitude safety follows.
+Let $g(\tau)\leq 0$ be task constraints and $J(\tau)$ a task cost. Locally, $Dg\,\mathcal K v$ and $DJ\,\mathcal K v$ characterize constraint and performance responses. A direction may influence performance while leaving an active constraint unchanged to first order. Conversely, a large physical response can be useless or unsafe. No guarantee of finite-amplitude safety follows.
 
 At a failure or near miss, the relevant intervention may precede the observed event substantially. Learn the effect of changing motion at different anchors and durations, rather than assuming failure time equals cause time. Repeated, matched interventions can estimate recoverability within the *tested* intervention family; failure to find a rescue does not establish physical inevitability.
 
@@ -44,11 +44,11 @@ Preserve the public environment I/O:
 
 ### 3.1 Canonicalization and preview
 
-For vehicle pose \((p,\psi)\) and track preview points \(\gamma(s+\Delta s_j)\), use
+For vehicle pose $(p,\psi)$ and track preview points $\gamma(s+\Delta s_j)$, use
 
-\[
+$
 \tilde p_j=R(-\psi)[\gamma(s+\Delta s_j)-p].
-\]
+$
 
 Body-frame velocities and yaw rate are already invariant under a common rigid transformation of vehicle and track. Use relative preview geometry (and curvature/width if required) together with body velocities in the controller. Absolute world position and yaw are not controller inputs. Unwrapped progress remains available for task evaluation and anchor management. Preview sampling distances and history size are configurable, fixed before each comparison, and identical for all learning baselines. Future geometry is known; future vehicle states are not.
 
@@ -64,17 +64,17 @@ Record the raw outcome independently of reward:
 - Minimum observed constraint margin, failure event, elapsed physical time, and environment steps.
 - Observed and applied input sequences (including action clipping).
 
-For the default track, use the same off-track criterion as the environment. A signed center-point margin is \(m=\min(w_L-e_y,w_R+e_y)\). This is not a vehicle-footprint clearance guarantee. Current environment code uses a fixed 0.14 m off-track threshold; arbitrary track widths must not silently produce inconsistent constraints. A step reporting both failure and completion will be treated as invalid in the initial research evaluator unless event ordering is resolved separately.
+For the default track, use the same off-track criterion as the environment. A signed center-point margin is $m=\min(w_L-e_y,w_R+e_y)$. This is not a vehicle-footprint clearance guarantee. Current environment code uses a fixed 0.14 m off-track threshold; arbitrary track widths must not silently produce inconsistent constraints. A step reporting both failure and completion will be treated as invalid in the initial research evaluator unless event ordering is resolved separately.
 
-For a one-lap training task with declared time limit \(T_{\max}\), an initial scalar reward adapter is
+For a one-lap training task with declared time limit $T_{\max}$, an initial scalar reward adapter is
 
-\[
+$
 S(\tau)=
 \begin{cases}
 1+(T_{\max}-T_{\mathrm{lap}})/T_{\max}, & \text{valid completion},\\
 p_{\mathrm{valid}}, & \text{otherwise}.
 \end{cases}
-\]
+$
 
 Progress is clipped to the task range, and an invalid crossing is not credited as a completed lap. A stepwise reward can use differences of valid credited progress, plus the completion-time bonus, to telescope to this score when undiscounted. A discount below one changes this exact objective and must be recorded. This score ranks individual outcomes; it does not impose a probabilistic safety guarantee. DNF progress is a provisional cold-start learning signal, not the ultimate objective.
 
@@ -94,20 +94,20 @@ A batch holds the reference policy fixed. Start from a randomly initialized neur
 
 ### 4.1 Residual parameterization (pilot choice)
 
-Use \(u_t=\operatorname{clip}[\pi_\theta(\tilde h_t)+v_z(t)]\), with the residual zero outside its selected window. Within a window, generate a two-channel sequence from a small piecewise-linear temporal basis (initially three knots per control channel), with amplitude and total residual-energy limits. The initial prior samples anchors, duration, direction and amplitude broadly. The learned distribution selects and combines directions; no fixed brake/turn/acceleration sequence is prescribed. Record both commanded residual and the actual difference from the nominal action at the trial state after clipping.
+Use $u_t=\operatorname{clip}[\pi_\theta(\tilde h_t)+v_z(t)]$, with the residual zero outside its selected window. Within a window, generate a two-channel sequence from a small piecewise-linear temporal basis (initially three knots per control channel), with amplitude and total residual-energy limits. The initial prior samples anchors, duration, direction and amplitude broadly. The learned distribution selects and combines directions; no fixed brake/turn/acceleration sequence is prescribed. Record both commanded residual and the actual difference from the nominal action at the trial state after clipping.
 
 A fixed small basis is an implementation convenience. It limits conclusions to its probed subspace; it must not be used as proof that the full input space is low-dimensional. An explicit larger-probe test is required for that hypothesis.
 
 ### 4.2 Response estimator (pilot choice)
 
-Use a regularized local response model with uncertainty rather than assuming a complete vehicle model. One directly implementable option is kernel ridge regression on an intervention feature \((c,L,\xi)\), where \(c\) includes canonical starting state and available reference behavior (nearby canonical observations and nominal control). Use a context/duration similarity kernel multiplied by a linear-plus-quadratic coefficient kernel, so the predicted change is zero at zero intervention and cross-input interactions can be represented. Coefficient normalization, kernel widths, regularization and history cap must be declared in the experiment config.
+Use a regularized local response model with uncertainty rather than assuming a complete vehicle model. One directly implementable option is kernel ridge regression on an intervention feature $(c,L,\xi)$, where $c$ includes canonical starting state and available reference behavior (nearby canonical observations and nominal control). Use a context/duration similarity kernel multiplied by a linear-plus-quadratic coefficient kernel, so the predicted change is zero at zero intervention and cross-input interactions can be represented. Coefficient normalization, kernel widths, regularization and history cap must be declared in the experiment config.
 
-For observed response matrix \(Y\), Gram matrix \(K\) and query kernel vector \(k_*\),
+For observed response matrix $Y$, Gram matrix $K$ and query kernel vector $k_*$,
 
-\[
+$
 \hat y_*=k_*^\top(K+\lambda I)^{-1}Y,\qquad
 U_*^2=\max(0,k_{**}-k_*^\top(K+\lambda I)^{-1}k_*).
-\]
+$
 
 Use separate/masked fits for trajectory differences and outcome components as necessary. Record score difference as an auxiliary scalar for initial racing acquisition; it is not a substitute for retaining raw outcomes. The uncertainty expression is an acquisition heuristic unless its probabilistic assumptions are established.
 
@@ -115,17 +115,17 @@ Context conditioning and policy-version metadata are essential: old responses ma
 
 ### 4.3 Exploration update (pilot choice)
 
-Draw a finite candidate pool from the multiscale prior \(q_0\). For each candidate, estimate expected positive score improvement and an uncertainty/exploration term. Sample with a normalized softmax over their acquisition values and retain a nonzero prior sampling probability. This makes the relative probability of anchors, time scales and input directions depend on observations rather than merely changing one scalar noise amplitude. For simulation PoC, failures are allowed, logged and counted; no real-world safety certification is implied.
+Draw a finite candidate pool from the multiscale prior $q_0$. For each candidate, estimate expected positive score improvement and an uncertainty/exploration term. Sample with a normalized softmax over their acquisition values and retain a nonzero prior sampling probability. This makes the relative probability of anchors, time scales and input directions depend on observations rather than merely changing one scalar noise amplitude. For simulation PoC, failures are allowed, logged and counted; no real-world safety certification is implied.
 
 An exploration candidate is valuable ultimately if its collected experience improves the subsequent exploration-free controller within budget. Immediate trial benefit is an initial proxy. Later compare direct learning-progress credit, e.g. the verified change in assessment score after the batch, against this proxy.
 
 ### 4.4 Controller update (pilot choice)
 
 Use self-imitation of better actual trials as a first implementation, not an external expert or an inferred “optimal” trajectory:
-\[
+$
 \mathcal L_\pi=\sum_i[S_i-S_0]_+\sum_t \|\pi_\theta(\tilde h_{i,t})-u_{i,t}\|^2
 +\lambda_\pi\mathcal L_{\rm preserve}.
-\]
+$
 Use the actual applied actions as targets. The preserve term regularizes unnecessary changes to baseline behavior. A candidate's score is not assumed to survive distillation: verify by a fresh exploration-free rollout; reject if not improved on the declared assessment. The pilot may fail to bootstrap from random policies and may overfit one initial condition. These are testable limitations.
 
 This changes the controller updater relative to standard PPO. Hold the updater fixed when comparing exploration methods, and include separately tuned PPO as an end-to-end benchmark. Do not use uncorrected PPO likelihood ratios for correlated latent interventions; a future PPO-compatible update must account for the actual sampling distribution.

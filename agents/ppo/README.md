@@ -45,5 +45,8 @@ The research branch deliberately does not register these agents in the legacy
 runner CLI yet: its timeout/termination semantics are not the research
 evaluation contract.
 
-Smoke test: SB3 2.7.1, PyTorch 2.6.0+cpu, Gymnasium 1.2.3, NumPy 2.3.5.
+Verified with the repository requirements satisfied: Python 3.12.16, NumPy 2.5.5,
+SciPy 1.17.0, pandas 2.2.3, Gymnasium 1.2.3, Matplotlib 3.10.8,
+SB3 2.7.1 and PyTorch 2.6.0+cpu. All 16 tests passed, followed by a
+64-step PPO training, checkpoint save/load and deterministic deployment smoke test.
 The smoke test establishes interface operation only, not controller quality.

@@ -1,0 +1,1202 @@
+{
+  "plan": {
+    "name": "bounded experiment B v1",
+    "source_checkpoint_sha256": "8156d61f1a40c696501d9357b9e3e68c74cc5d979d9d838684d8a31fec688ab6",
+    "source_A_history_sha256": "9a7d7e7eba3ea39a0f7f30f3f4d60832d757ea1bf7cc65f34051e6680788ffcb",
+    "source_A_models_sha256": "e3ad1a47ccf5e5f093cefa40a3671eb8e03cff9cad3fb8edfdc2e47637d57e4e",
+    "source_A_total_steps": 1312,
+    "source_A_train_trial_count": 54,
+    "policy_id": "42a0a860552245eea4399544866c73b2bbd898126e4691e3a2d20deb6b1f6731",
+    "reset_seed": 0,
+    "dt": 0.05,
+    "task": {
+      "lap_time_limit_s": 30.0
+    },
+    "observation": {
+      "preview_m": [
+        0.0,
+        0.1,
+        0.2,
+        0.35,
+        0.5,
+        0.75,
+        1.0,
+        1.5,
+        2.0
+      ]
+    },
+    "budget_new_steps": 7200,
+    "new_rollout_cap_steps": 600,
+    "reused_reference_steps": 23,
+    "block_count": 6,
+    "candidate_angle_rule": "pi/8 + index*pi/4, 8 new directions; no zero candidate",
+    "requested_l2_amplitude": 0.15,
+    "reference_local_horizon_steps": 10,
+    "selection_rule": "max predicted endpoint raw progress under predicted local margin >= max(0, reference-window minimum); else max predicted margin",
+    "uniform_prior_seed": 0,
+    "uniform_prior": "one independent uniform draw from same eight candidates per block",
+    "primary": "paired difference of existing whole-task race_score, selected minus uniform",
+    "git_commit": null,
+    "git_branch": null,
+    "versions": {
+      "numpy": "2.5.5",
+      "scipy": "1.17.0",
+      "gymnasium": "1.2.3",
+      "torch": "2.6.0+cpu",
+      "stable-baselines3": "2.7.1"
+    },
+    "decisions": [
+      {
+        "block": 0,
+        "anchor_step": 4,
+        "duration_steps": 4,
+        "reference_window_min_margin_m": 0.10724689861076347,
+        "selected_index": 7,
+        "selection_mode": "progress_under_margin_floor",
+        "uniform_index": 6,
+        "candidates": [
+          {
+            "index": 0,
+            "requested_command": [
+              0.13858192987669302,
+              0.05740251485476346
+            ],
+            "predicted_progress_change": 0.0023354292109939645,
+            "predicted_min_margin_m": 0.09591481099379207,
+            "predicted_min_margin_change_m": -0.011332087616971409,
+            "predicted_admissible": false
+          },
+          {
+            "index": 1,
+            "requested_command": [
+              0.05740251485476347,
+              0.13858192987669302
+            ],
+            "predicted_progress_change": 0.0015959490165970368,
+            "predicted_min_margin_m": 0.08422141328835929,
+            "predicted_min_margin_change_m": -0.023025485322404185,
+            "predicted_admissible": false
+          },
+          {
+            "index": 2,
+            "requested_command": [
+              -0.057402514854763456,
+              0.13858192987669302
+            ],
+            "predicted_progress_change": -7.841646686643157e-05,
+            "predicted_min_margin_m": 0.08601603260456825,
+            "predicted_min_margin_change_m": -0.021230866006195226,
+            "predicted_admissible": false
+          },
+          {
+            "index": 3,
+            "requested_command": [
+              -0.13858192987669302,
+              0.057402514854763484
+            ],
+            "predicted_progress_change": -0.0017068466475529246,
+            "predicted_min_margin_m": 0.10024740528628046,
+            "predicted_min_margin_change_m": -0.006999493324483019,
+            "predicted_admissible": false
+          },
+          {
+            "index": 4,
+            "requested_command": [
+              -0.13858192987669302,
+              -0.05740251485476345
+            ],
+            "predicted_progress_change": -0.0023354292109939645,
+            "predicted_min_margin_m": 0.11857898622773488,
+            "predicted_min_margin_change_m": 0.011332087616971409,
+            "predicted_admissible": true
+          },
+          {
+            "index": 5,
+            "requested_command": [
+              -0.057402514854763546,
+              -0.13858192987669296
+            ],
+            "predicted_progress_change": -0.0015959490165970375,
+            "predicted_min_margin_m": 0.13027238393316765,
+            "predicted_min_margin_change_m": 0.02302548532240417,
+            "predicted_admissible": true
+          },
+          {
+            "index": 6,
+            "requested_command": [
+              0.0574025148547635,
+              -0.138581929876693
+            ],
+            "predicted_progress_change": 7.841646686643233e-05,
+            "predicted_min_margin_m": 0.1284777646169587,
+            "predicted_min_margin_change_m": 0.021230866006195226,
+            "predicted_admissible": true
+          },
+          {
+            "index": 7,
+            "requested_command": [
+              0.13858192987669296,
+              -0.05740251485476355
+            ],
+            "predicted_progress_change": 0.0017068466475529235,
+            "predicted_min_margin_m": 0.11424639193524651,
+            "predicted_min_margin_change_m": 0.006999493324483033,
+            "predicted_admissible": true
+          }
+        ]
+      },
+      {
+        "block": 1,
+        "anchor_step": 4,
+        "duration_steps": 8,
+        "reference_window_min_margin_m": 0.10724689861076347,
+        "selected_index": 7,
+        "selection_mode": "progress_under_margin_floor",
+        "uniform_index": 5,
+        "candidates": [
+          {
+            "index": 0,
+            "requested_command": [
+              0.13858192987669302,
+              0.05740251485476346
+            ],
+            "predicted_progress_change": 0.0036368627296591008,
+            "predicted_min_margin_m": 0.08951341417424946,
+            "predicted_min_margin_change_m": -0.017733484436514013,
+            "predicted_admissible": false
+          },
+          {
+            "index": 1,
+            "requested_command": [
+              0.05740251485476347,
+              0.13858192987669302
+            ],
+            "predicted_progress_change": 0.002575470540510228,
+            "predicted_min_margin_m": 0.06672393213332872,
+            "predicted_min_margin_change_m": -0.04052296647743475,
+            "predicted_admissible": false
+          },
+          {
+            "index": 2,
+            "requested_command": [
+              -0.057402514854763456,
+              0.13858192987669302
+            ],
+            "predicted_progress_change": 5.4026382228294575e-06,
+            "predicted_min_margin_m": 0.06767225426729898,
+            "predicted_min_margin_change_m": -0.0395746443434645,
+            "predicted_admissible": false
+          },
+          {
+            "index": 3,
+            "requested_command": [
+              -0.13858192987669302,
+              0.057402514854763484
+            ],
+            "predicted_progress_change": -0.0025678300562629076,
+            "predicted_min_margin_m": 0.09180286633157902,
+            "predicted_min_margin_change_m": -0.01544403227918445,
+            "predicted_admissible": false
+          },
+          {
+            "index": 4,
+            "requested_command": [
+              -0.13858192987669302,
+              -0.05740251485476345
+            ],
+            "predicted_progress_change": -0.0036368627296591008,
+            "predicted_min_margin_m": 0.12498038304727749,
+            "predicted_min_margin_change_m": 0.017733484436514013,
+            "predicted_admissible": true
+          },
+          {
+            "index": 5,
+            "requested_command": [
+              -0.057402514854763546,
+              -0.13858192987669296
+            ],
+            "predicted_progress_change": -0.002575470540510229,
+            "predicted_min_margin_m": 0.13846730109905317,
+            "predicted_min_margin_change_m": 0.031220402488289695,
+            "predicted_admissible": true
+          },
+          {
+            "index": 6,
+            "requested_command": [
+              0.0574025148547635,
+              -0.138581929876693
+            ],
+            "predicted_progress_change": -5.402638222828373e-06,
+            "predicted_min_margin_m": 0.13845538980965846,
+            "predicted_min_margin_change_m": 0.03120849119889499,
+            "predicted_admissible": true
+          },
+          {
+            "index": 7,
+            "requested_command": [
+              0.13858192987669296,
+              -0.05740251485476355
+            ],
+            "predicted_progress_change": 0.002567830056262905,
+            "predicted_min_margin_m": 0.12269093088994794,
+            "predicted_min_margin_change_m": 0.015444032279184464,
+            "predicted_admissible": true
+          }
+        ]
+      },
+      {
+        "block": 2,
+        "anchor_step": 8,
+        "duration_steps": 4,
+        "reference_window_min_margin_m": 0.0801827992719904,
+        "selected_index": 7,
+        "selection_mode": "progress_under_margin_floor",
+        "uniform_index": 4,
+        "candidates": [
+          {
+            "index": 0,
+            "requested_command": [
+              0.13858192987669302,
+              0.05740251485476346
+            ],
+            "predicted_progress_change": 0.00223496287627696,
+            "predicted_min_margin_m": 0.06454744908866838,
+            "predicted_min_margin_change_m": -0.015635350183322017,
+            "predicted_admissible": false
+          },
+          {
+            "index": 1,
+            "requested_command": [
+              0.05740251485476347,
+              0.13858192987669302
+            ],
+            "predicted_progress_change": 0.0014009395839701569,
+            "predicted_min_margin_m": 0.049675374566214736,
+            "predicted_min_margin_change_m": -0.030507424705775665,
+            "predicted_admissible": false
+          },
+          {
+            "index": 2,
+            "requested_command": [
+              -0.057402514854763456,
+              0.13858192987669302
+            ],
+            "predicted_progress_change": -0.00025373511656104244,
+            "predicted_min_margin_m": 0.05267413568332844,
+            "predicted_min_margin_change_m": -0.027508663588661962,
+            "predicted_admissible": false
+          },
+          {
+            "index": 3,
+            "requested_command": [
+              -0.13858192987669302,
+              0.057402514854763484
+            ],
+            "predicted_progress_change": -0.0017597752270611016,
+            "predicted_min_margin_m": 0.07178709884792138,
+            "predicted_min_margin_change_m": -0.008395700424069022,
+            "predicted_admissible": false
+          },
+          {
+            "index": 4,
+            "requested_command": [
+              -0.13858192987669302,
+              -0.05740251485476345
+            ],
+            "predicted_progress_change": -0.00223496287627696,
+            "predicted_min_margin_m": 0.09581814945531242,
+            "predicted_min_margin_change_m": 0.015635350183322017,
+            "predicted_admissible": true
+          },
+          {
+            "index": 5,
+            "requested_command": [
+              -0.057402514854763546,
+              -0.13858192987669296
+            ],
+            "predicted_progress_change": -0.0014009395839701577,
+            "predicted_min_margin_m": 0.11069022397776605,
+            "predicted_min_margin_change_m": 0.03050742470577565,
+            "predicted_admissible": true
+          },
+          {
+            "index": 6,
+            "requested_command": [
+              0.0574025148547635,
+              -0.138581929876693
+            ],
+            "predicted_progress_change": 0.0002537351165610431,
+            "predicted_min_margin_m": 0.10769146286065236,
+            "predicted_min_margin_change_m": 0.027508663588661955,
+            "predicted_admissible": true
+          },
+          {
+            "index": 7,
+            "requested_command": [
+              0.13858192987669296,
+              -0.05740251485476355
+            ],
+            "predicted_progress_change": 0.0017597752270610998,
+            "predicted_min_margin_m": 0.08857849969605944,
+            "predicted_min_margin_change_m": 0.008395700424069036,
+            "predicted_admissible": true
+          }
+        ]
+      },
+      {
+        "block": 3,
+        "anchor_step": 8,
+        "duration_steps": 8,
+        "reference_window_min_margin_m": 0.0801827992719904,
+        "selected_index": 7,
+        "selection_mode": "progress_under_margin_floor",
+        "uniform_index": 2,
+        "candidates": [
+          {
+            "index": 0,
+            "requested_command": [
+              0.13858192987669302,
+              0.05740251485476346
+            ],
+            "predicted_progress_change": 0.003701238952717809,
+            "predicted_min_margin_m": 0.04733533277188419,
+            "predicted_min_margin_change_m": -0.03284746650010621,
+            "predicted_admissible": false
+          },
+          {
+            "index": 1,
+            "requested_command": [
+              0.05740251485476347,
+              0.13858192987669302
+            ],
+            "predicted_progress_change": 0.0026376230082249662,
+            "predicted_min_margin_m": 0.012174011073765215,
+            "predicted_min_margin_change_m": -0.06800878819822519,
+            "predicted_admissible": false
+          },
+          {
+            "index": 2,
+            "requested_command": [
+              -0.057402514854763456,
+              0.13858192987669302
+            ],
+            "predicted_progress_change": 2.8923277941260428e-05,
+            "predicted_min_margin_m": 0.016851315141607273,
+            "predicted_min_margin_change_m": -0.06333148413038313,
+            "predicted_admissible": false
+          },
+          {
+            "index": 3,
+            "requested_command": [
+              -0.13858192987669302,
+              0.057402514854763484
+            ],
+            "predicted_progress_change": -0.0025967193162921495,
+            "predicted_min_margin_m": 0.05862734368781131,
+            "predicted_min_margin_change_m": -0.021555455584179088,
+            "predicted_admissible": false
+          },
+          {
+            "index": 4,
+            "requested_command": [
+              -0.13858192987669302,
+              -0.05740251485476345
+            ],
+            "predicted_progress_change": -0.0037012389527178086,
+            "predicted_min_margin_m": 0.1130302657720966,
+            "predicted_min_margin_change_m": 0.0328474665001062,
+            "predicted_admissible": true
+          },
+          {
+            "index": 5,
+            "requested_command": [
+              -0.057402514854763546,
+              -0.13858192987669296
+            ],
+            "predicted_progress_change": -0.0026376230082249675,
+            "predicted_min_margin_m": 0.1336056864248787,
+            "predicted_min_margin_change_m": 0.05342288715288829,
+            "predicted_admissible": true
+          },
+          {
+            "index": 6,
+            "requested_command": [
+              0.0574025148547635,
+              -0.138581929876693
+            ],
+            "predicted_progress_change": -2.8923277941259344e-05,
+            "predicted_min_margin_m": 0.1335061101534766,
+            "predicted_min_margin_change_m": 0.0533233108814862,
+            "predicted_admissible": true
+          },
+          {
+            "index": 7,
+            "requested_command": [
+              0.13858192987669296,
+              -0.05740251485476355
+            ],
+            "predicted_progress_change": 0.0025967193162921474,
+            "predicted_min_margin_m": 0.10173825485616952,
+            "predicted_min_margin_change_m": 0.021555455584179123,
+            "predicted_admissible": true
+          }
+        ]
+      },
+      {
+        "block": 4,
+        "anchor_step": 12,
+        "duration_steps": 4,
+        "reference_window_min_margin_m": 0.021619499603084347,
+        "selected_index": 7,
+        "selection_mode": "progress_under_margin_floor",
+        "uniform_index": 2,
+        "candidates": [
+          {
+            "index": 0,
+            "requested_command": [
+              0.13858192987669302,
+              0.05740251485476346
+            ],
+            "predicted_progress_change": 0.002382214468362125,
+            "predicted_min_margin_m": -0.0028693118662037748,
+            "predicted_min_margin_change_m": -0.02448881146928812,
+            "predicted_admissible": false
+          },
+          {
+            "index": 1,
+            "requested_command": [
+              0.05740251485476347,
+              0.13858192987669302
+            ],
+            "predicted_progress_change": 0.0015599739726745304,
+            "predicted_min_margin_m": -0.015269860085705543,
+            "predicted_min_margin_change_m": -0.03688935968878989,
+            "predicted_admissible": false
+          },
+          {
+            "index": 2,
+            "requested_command": [
+              -0.057402514854763456,
+              0.13858192987669302
+            ],
+            "predicted_progress_change": -0.00017607811925676785,
+            "predicted_min_margin_m": -0.006061121706773528,
+            "predicted_min_margin_change_m": -0.027680621309857874,
+            "predicted_admissible": false
+          },
+          {
+            "index": 3,
+            "requested_command": [
+              -0.13858192987669302,
+              0.057402514854763484
+            ],
+            "predicted_progress_change": -0.001808986036964599,
+            "predicted_min_margin_m": 0.01936254922055952,
+            "predicted_min_margin_change_m": -0.0022569503825248284,
+            "predicted_admissible": false
+          },
+          {
+            "index": 4,
+            "requested_command": [
+              -0.13858192987669302,
+              -0.05740251485476345
+            ],
+            "predicted_progress_change": -0.002382214468362125,
+            "predicted_min_margin_m": 0.04610831107237247,
+            "predicted_min_margin_change_m": 0.02448881146928812,
+            "predicted_admissible": true
+          },
+          {
+            "index": 5,
+            "requested_command": [
+              -0.057402514854763546,
+              -0.13858192987669296
+            ],
+            "predicted_progress_change": -0.0015599739726745313,
+            "predicted_min_margin_m": 0.05850885929187423,
+            "predicted_min_margin_change_m": 0.03688935968878988,
+            "predicted_admissible": true
+          },
+          {
+            "index": 6,
+            "requested_command": [
+              0.0574025148547635,
+              -0.138581929876693
+            ],
+            "predicted_progress_change": 0.0001760781192567686,
+            "predicted_min_margin_m": 0.04930012091294221,
+            "predicted_min_margin_change_m": 0.027680621309857864,
+            "predicted_admissible": true
+          },
+          {
+            "index": 7,
+            "requested_command": [
+              0.13858192987669296,
+              -0.05740251485476355
+            ],
+            "predicted_progress_change": 0.0018089860369645975,
+            "predicted_min_margin_m": 0.0238764499856092,
+            "predicted_min_margin_change_m": 0.0022569503825248527,
+            "predicted_admissible": true
+          }
+        ]
+      },
+      {
+        "block": 5,
+        "anchor_step": 12,
+        "duration_steps": 8,
+        "reference_window_min_margin_m": 0.021619499603084347,
+        "selected_index": 7,
+        "selection_mode": "progress_under_margin_floor",
+        "uniform_index": 0,
+        "candidates": [
+          {
+            "index": 0,
+            "requested_command": [
+              0.13858192987669302,
+              0.05740251485476346
+            ],
+            "predicted_progress_change": 0.00562331449550549,
+            "predicted_min_margin_m": -0.028100423624283506,
+            "predicted_min_margin_change_m": -0.04971992322736785,
+            "predicted_admissible": false
+          },
+          {
+            "index": 1,
+            "requested_command": [
+              0.05740251485476347,
+              0.13858192987669302
+            ],
+            "predicted_progress_change": 0.006549568357431584,
+            "predicted_min_margin_m": -0.0816315433143219,
+            "predicted_min_margin_change_m": -0.10325104291740625,
+            "predicted_admissible": false
+          },
+          {
+            "index": 2,
+            "requested_command": [
+              -0.057402514854763456,
+              0.13858192987669302
+            ],
+            "predicted_progress_change": 0.0036391739032639314,
+            "predicted_min_margin_m": -0.07467960239251023,
+            "predicted_min_margin_change_m": -0.09629910199559458,
+            "predicted_admissible": false
+          },
+          {
+            "index": 3,
+            "requested_command": [
+              -0.13858192987669302,
+              0.057402514854763484
+            ],
+            "predicted_progress_change": -0.0014029992676014985,
+            "predicted_min_margin_m": -0.011316953566029235,
+            "predicted_min_margin_change_m": -0.03293645316911358,
+            "predicted_admissible": false
+          },
+          {
+            "index": 4,
+            "requested_command": [
+              -0.13858192987669302,
+              -0.05740251485476345
+            ],
+            "predicted_progress_change": -0.005623314495505489,
+            "predicted_min_margin_m": 0.07133942283045219,
+            "predicted_min_margin_change_m": 0.049719923227367846,
+            "predicted_admissible": true
+          },
+          {
+            "index": 5,
+            "requested_command": [
+              -0.057402514854763546,
+              -0.13858192987669296
+            ],
+            "predicted_progress_change": -0.006549568357431583,
+            "predicted_min_margin_m": 0.11319215245547169,
+            "predicted_min_margin_change_m": 0.09157265285238735,
+            "predicted_admissible": true
+          },
+          {
+            "index": 6,
+            "requested_command": [
+              0.0574025148547635,
+              -0.138581929876693
+            ],
+            "predicted_progress_change": -0.0036391739032639284,
+            "predicted_min_margin_m": 0.11304325100737256,
+            "predicted_min_margin_change_m": 0.09142375140428821,
+            "predicted_admissible": true
+          },
+          {
+            "index": 7,
+            "requested_command": [
+              0.13858192987669296,
+              -0.05740251485476355
+            ],
+            "predicted_progress_change": 0.0014029992676014937,
+            "predicted_min_margin_m": 0.05455595277219799,
+            "predicted_min_margin_change_m": 0.032936453169113644,
+            "predicted_admissible": true
+          }
+        ]
+      }
+    ]
+  },
+  "reference_outcome": {
+    "requested_laps": 1,
+    "completed_laps": 0,
+    "complete": false,
+    "status": "failure",
+    "dnf": true,
+    "timeout": false,
+    "failure_event": "off_track",
+    "lap_times": [],
+    "best_lap_time": null,
+    "mean_lap_time": null,
+    "median_lap_time": null,
+    "lap_time_std": null,
+    "steps": 23,
+    "elapsed_s": 1.1500000000000004,
+    "progress": 0.0881758498349847,
+    "valid_progress": 0.08353729538069116,
+    "min_margin_m": -0.007484647561695035,
+    "env_terminated": true,
+    "env_truncated": false
+  },
+  "reference_score": 0.08353729538069116,
+  "new_physical_steps": 271,
+  "new_physical_time_s": 13.55,
+  "unique_steps_A_and_B": 1583,
+  "wall_seconds": 2.081660014000022,
+  "paired_results": {
+    "pair_count": 6,
+    "selected_wins": 5,
+    "uniform_wins": 1,
+    "ties": 0,
+    "mean_selected_minus_uniform_score": 0.006863458248390232,
+    "median_selected_minus_uniform_score": 0.00586045611279714,
+    "task_score_differences": [
+      0.000696718248255998,
+      -0.002023387139373639,
+      0.0008275642905744562,
+      0.016960173888700553,
+      0.010893347935019823,
+      0.013826332267164204
+    ],
+    "by_method": {
+      "selected": {
+        "mean_terminal_score": 0.08593180655060204,
+        "status_counts": {
+          "failure": 6
+        },
+        "total_steps": 138,
+        "mean_actual_residual_energy": 0.004629207837401019
+      },
+      "uniform": {
+        "mean_terminal_score": 0.07906834830221181,
+        "status_counts": {
+          "failure": 6
+        },
+        "total_steps": 133,
+        "mean_actual_residual_energy": 0.006344565055044659
+      }
+    },
+    "identical_candidate_pairs": 0
+  },
+  "pairs": [
+    {
+      "block": 0,
+      "anchor_step": 4,
+      "duration_steps": 4,
+      "reference_window_min_margin_m": 0.10724689861076347,
+      "selected_index": 7,
+      "selection_mode": "progress_under_margin_floor",
+      "uniform_index": 6,
+      "outcomes": {
+        "selected": {
+          "requested_laps": 1,
+          "completed_laps": 0,
+          "complete": false,
+          "status": "failure",
+          "dnf": true,
+          "timeout": false,
+          "failure_event": "off_track",
+          "lap_times": [],
+          "best_lap_time": null,
+          "mean_lap_time": null,
+          "median_lap_time": null,
+          "lap_time_std": null,
+          "steps": 23,
+          "elapsed_s": 1.1500000000000004,
+          "progress": 0.09037084077781805,
+          "valid_progress": 0.08569255830421657,
+          "min_margin_m": -0.03171956613132876,
+          "env_terminated": true,
+          "env_truncated": false,
+          "task_score": 0.08569255830421657,
+          "rollout_id": "rollout-000001",
+          "candidate_index": 7,
+          "requested_command": [
+            0.13858192987669296,
+            -0.05740251485476355
+          ],
+          "requested_energy": 0.0045,
+          "actual_residual_energy": 0.0025795050683191435,
+          "actual_intervention_steps": 4,
+          "observed_full_local_window": true,
+          "actual_local_progress_change": 0.0011723637580871582,
+          "actual_local_min_margin_change_m": 0.0071476616224046274,
+          "prefix_matched": true
+        },
+        "uniform": {
+          "requested_laps": 1,
+          "completed_laps": 0,
+          "complete": false,
+          "status": "failure",
+          "dnf": true,
+          "timeout": false,
+          "failure_event": "off_track",
+          "lap_times": [],
+          "best_lap_time": null,
+          "mean_lap_time": null,
+          "median_lap_time": null,
+          "lap_time_std": null,
+          "steps": 23,
+          "elapsed_s": 1.1500000000000004,
+          "progress": 0.08965549394864068,
+          "valid_progress": 0.08499584005596057,
+          "min_margin_m": -0.0324782208771871,
+          "env_terminated": true,
+          "env_truncated": false,
+          "task_score": 0.08499584005596057,
+          "rollout_id": "rollout-000002",
+          "candidate_index": 6,
+          "requested_command": [
+            0.0574025148547635,
+            -0.138581929876693
+          ],
+          "requested_energy": 0.0045,
+          "actual_residual_energy": 0.004231759906821048,
+          "actual_intervention_steps": 4,
+          "observed_full_local_window": true,
+          "actual_local_progress_change": 0.0006614960730075836,
+          "actual_local_min_margin_change_m": 0.016545466493054717,
+          "prefix_matched": true
+        }
+      }
+    },
+    {
+      "block": 1,
+      "anchor_step": 4,
+      "duration_steps": 8,
+      "reference_window_min_margin_m": 0.10724689861076347,
+      "selected_index": 7,
+      "selection_mode": "progress_under_margin_floor",
+      "uniform_index": 5,
+      "outcomes": {
+        "selected": {
+          "requested_laps": 1,
+          "completed_laps": 0,
+          "complete": false,
+          "status": "failure",
+          "dnf": true,
+          "timeout": false,
+          "failure_event": "off_track",
+          "lap_times": [],
+          "best_lap_time": null,
+          "mean_lap_time": null,
+          "median_lap_time": null,
+          "lap_time_std": null,
+          "steps": 22,
+          "elapsed_s": 1.1000000000000003,
+          "progress": 0.08717504556345754,
+          "valid_progress": 0.08243018235127524,
+          "min_margin_m": -0.004563766318564033,
+          "env_terminated": true,
+          "env_truncated": false,
+          "task_score": 0.08243018235127524,
+          "rollout_id": "rollout-000003",
+          "candidate_index": 7,
+          "requested_command": [
+            0.13858192987669296,
+            -0.05740251485476355
+          ],
+          "requested_energy": 0.009,
+          "actual_residual_energy": 0.0051596166794286805,
+          "actual_intervention_steps": 8,
+          "observed_full_local_window": true,
+          "actual_local_progress_change": 0.001608576625585556,
+          "actual_local_min_margin_change_m": 0.017878192748997407,
+          "prefix_matched": true
+        },
+        "uniform": {
+          "requested_laps": 1,
+          "completed_laps": 0,
+          "complete": false,
+          "status": "failure",
+          "dnf": true,
+          "timeout": false,
+          "failure_event": "off_track",
+          "lap_times": [],
+          "best_lap_time": null,
+          "mean_lap_time": null,
+          "median_lap_time": null,
+          "lap_time_std": null,
+          "steps": 24,
+          "elapsed_s": 1.2000000000000004,
+          "progress": 0.08895266646615078,
+          "valid_progress": 0.08445356949064887,
+          "min_margin_m": -0.03525742954411082,
+          "env_terminated": true,
+          "env_truncated": false,
+          "task_score": 0.08445356949064887,
+          "rollout_id": "rollout-000004",
+          "candidate_index": 5,
+          "requested_command": [
+            -0.057402514854763546,
+            -0.13858192987669296
+          ],
+          "requested_energy": 0.009,
+          "actual_residual_energy": 0.008999999384703297,
+          "actual_intervention_steps": 8,
+          "observed_full_local_window": true,
+          "actual_local_progress_change": -0.0025210045278072357,
+          "actual_local_min_margin_change_m": 0.018781753603178408,
+          "prefix_matched": true
+        }
+      }
+    },
+    {
+      "block": 2,
+      "anchor_step": 8,
+      "duration_steps": 4,
+      "reference_window_min_margin_m": 0.0801827992719904,
+      "selected_index": 7,
+      "selection_mode": "progress_under_margin_floor",
+      "uniform_index": 4,
+      "outcomes": {
+        "selected": {
+          "requested_laps": 1,
+          "completed_laps": 0,
+          "complete": false,
+          "status": "failure",
+          "dnf": true,
+          "timeout": false,
+          "failure_event": "off_track",
+          "lap_times": [],
+          "best_lap_time": null,
+          "mean_lap_time": null,
+          "median_lap_time": null,
+          "lap_time_std": null,
+          "steps": 23,
+          "elapsed_s": 1.1500000000000004,
+          "progress": 0.08999710912994897,
+          "valid_progress": 0.08529854215523894,
+          "min_margin_m": -0.023945646922423763,
+          "env_terminated": true,
+          "env_truncated": false,
+          "task_score": 0.08529854215523894,
+          "rollout_id": "rollout-000005",
+          "candidate_index": 7,
+          "requested_command": [
+            0.13858192987669296,
+            -0.05740251485476355
+          ],
+          "requested_energy": 0.0045,
+          "actual_residual_energy": 0.002583012953369457,
+          "actual_intervention_steps": 4,
+          "observed_full_local_window": true,
+          "actual_local_progress_change": 0.0012191683053970337,
+          "actual_local_min_margin_change_m": 0.008139473171770356,
+          "prefix_matched": true
+        },
+        "uniform": {
+          "requested_laps": 1,
+          "completed_laps": 0,
+          "complete": false,
+          "status": "failure",
+          "dnf": true,
+          "timeout": false,
+          "failure_event": "off_track",
+          "lap_times": [],
+          "best_lap_time": null,
+          "mean_lap_time": null,
+          "median_lap_time": null,
+          "lap_time_std": null,
+          "steps": 24,
+          "elapsed_s": 1.2000000000000004,
+          "progress": 0.08899981029757698,
+          "valid_progress": 0.08447097786466448,
+          "min_margin_m": -0.016762452928666766,
+          "env_terminated": true,
+          "env_truncated": false,
+          "task_score": 0.08447097786466448,
+          "rollout_id": "rollout-000006",
+          "candidate_index": 4,
+          "requested_command": [
+            -0.13858192987669302,
+            -0.05740251485476345
+          ],
+          "requested_energy": 0.0045,
+          "actual_residual_energy": 0.004500000159132933,
+          "actual_intervention_steps": 4,
+          "observed_full_local_window": true,
+          "actual_local_progress_change": -0.002707161009311676,
+          "actual_local_min_margin_change_m": 0.013590639398044196,
+          "prefix_matched": true
+        }
+      }
+    },
+    {
+      "block": 3,
+      "anchor_step": 8,
+      "duration_steps": 8,
+      "reference_window_min_margin_m": 0.0801827992719904,
+      "selected_index": 7,
+      "selection_mode": "progress_under_margin_floor",
+      "uniform_index": 2,
+      "outcomes": {
+        "selected": {
+          "requested_laps": 1,
+          "completed_laps": 0,
+          "complete": false,
+          "status": "failure",
+          "dnf": true,
+          "timeout": false,
+          "failure_event": "off_track",
+          "lap_times": [],
+          "best_lap_time": null,
+          "mean_lap_time": null,
+          "median_lap_time": null,
+          "lap_time_std": null,
+          "steps": 23,
+          "elapsed_s": 1.1500000000000004,
+          "progress": 0.09137893211604821,
+          "valid_progress": 0.08667425065742958,
+          "min_margin_m": -0.026374087566719384,
+          "env_terminated": true,
+          "env_truncated": false,
+          "task_score": 0.08667425065742958,
+          "rollout_id": "rollout-000007",
+          "candidate_index": 7,
+          "requested_command": [
+            0.13858192987669296,
+            -0.05740251485476355
+          ],
+          "requested_energy": 0.009,
+          "actual_residual_energy": 0.005873606815737068,
+          "actual_intervention_steps": 8,
+          "observed_full_local_window": true,
+          "actual_local_progress_change": 0.001811787486076355,
+          "actual_local_min_margin_change_m": 0.022843176305096483,
+          "prefix_matched": true
+        },
+        "uniform": {
+          "requested_laps": 1,
+          "completed_laps": 0,
+          "complete": false,
+          "status": "failure",
+          "dnf": true,
+          "timeout": false,
+          "failure_event": "off_track",
+          "lap_times": [],
+          "best_lap_time": null,
+          "mean_lap_time": null,
+          "median_lap_time": null,
+          "lap_time_std": null,
+          "steps": 20,
+          "elapsed_s": 1.0000000000000002,
+          "progress": 0.07379759052234615,
+          "valid_progress": 0.06971407676872902,
+          "min_margin_m": -0.005476924760533686,
+          "env_terminated": true,
+          "env_truncated": false,
+          "task_score": 0.06971407676872902,
+          "rollout_id": "rollout-000008",
+          "candidate_index": 2,
+          "requested_command": [
+            -0.057402514854763456,
+            0.13858192987669302
+          ],
+          "requested_energy": 0.009,
+          "actual_residual_energy": 0.008999999676742863,
+          "actual_intervention_steps": 8,
+          "observed_full_local_window": true,
+          "actual_local_progress_change": 7.518380880355835e-05,
+          "actual_local_min_margin_change_m": -0.07122933916702928,
+          "prefix_matched": true
+        }
+      }
+    },
+    {
+      "block": 4,
+      "anchor_step": 12,
+      "duration_steps": 4,
+      "reference_window_min_margin_m": 0.021619499603084347,
+      "selected_index": 7,
+      "selection_mode": "progress_under_margin_floor",
+      "uniform_index": 2,
+      "outcomes": {
+        "selected": {
+          "requested_laps": 1,
+          "completed_laps": 0,
+          "complete": false,
+          "status": "failure",
+          "dnf": true,
+          "timeout": false,
+          "failure_event": "off_track",
+          "lap_times": [],
+          "best_lap_time": null,
+          "mean_lap_time": null,
+          "median_lap_time": null,
+          "lap_time_std": null,
+          "steps": 23,
+          "elapsed_s": 1.1500000000000004,
+          "progress": 0.08997227521387428,
+          "valid_progress": 0.08518670582205005,
+          "min_margin_m": -0.015378112657332604,
+          "env_terminated": true,
+          "env_truncated": false,
+          "task_score": 0.08518670582205005,
+          "rollout_id": "rollout-000009",
+          "candidate_index": 7,
+          "requested_command": [
+            0.13858192987669296,
+            -0.05740251485476355
+          ],
+          "requested_energy": 0.0045,
+          "actual_residual_energy": 0.0035397526137260354,
+          "actual_intervention_steps": 4,
+          "observed_full_local_window": true,
+          "actual_local_progress_change": 0.001649409532546997,
+          "actual_local_min_margin_change_m": -0.0005411766183148203,
+          "prefix_matched": true
+        },
+        "uniform": {
+          "requested_laps": 1,
+          "completed_laps": 0,
+          "complete": false,
+          "status": "failure",
+          "dnf": true,
+          "timeout": false,
+          "failure_event": "off_track",
+          "lap_times": [],
+          "best_lap_time": null,
+          "mean_lap_time": null,
+          "median_lap_time": null,
+          "lap_time_std": null,
+          "steps": 21,
+          "elapsed_s": 1.0500000000000003,
+          "progress": 0.07869169814864518,
+          "valid_progress": 0.07429335788703023,
+          "min_margin_m": -0.0012795573055059684,
+          "env_terminated": true,
+          "env_truncated": false,
+          "task_score": 0.07429335788703023,
+          "rollout_id": "rollout-000010",
+          "candidate_index": 2,
+          "requested_command": [
+            -0.057402514854763456,
+            0.13858192987669302
+          ],
+          "requested_energy": 0.0045,
+          "actual_residual_energy": 0.004499999859755535,
+          "actual_intervention_steps": 4,
+          "observed_full_local_window": false,
+          "actual_local_progress_change": null,
+          "actual_local_min_margin_change_m": null,
+          "prefix_matched": true
+        }
+      }
+    },
+    {
+      "block": 5,
+      "anchor_step": 12,
+      "duration_steps": 8,
+      "reference_window_min_margin_m": 0.021619499603084347,
+      "selected_index": 7,
+      "selection_mode": "progress_under_margin_floor",
+      "uniform_index": 0,
+      "outcomes": {
+        "selected": {
+          "requested_laps": 1,
+          "completed_laps": 0,
+          "complete": false,
+          "status": "failure",
+          "dnf": true,
+          "timeout": false,
+          "failure_event": "off_track",
+          "lap_times": [],
+          "best_lap_time": null,
+          "mean_lap_time": null,
+          "median_lap_time": null,
+          "lap_time_std": null,
+          "steps": 24,
+          "elapsed_s": 1.2000000000000004,
+          "progress": 0.09607473284826233,
+          "valid_progress": 0.09030860001340185,
+          "min_margin_m": -0.0014041441071753757,
+          "env_terminated": true,
+          "env_truncated": false,
+          "task_score": 0.09030860001340185,
+          "rollout_id": "rollout-000011",
+          "candidate_index": 7,
+          "requested_command": [
+            0.13858192987669296,
+            -0.05740251485476355
+          ],
+          "requested_energy": 0.009,
+          "actual_residual_energy": 0.008039752893825728,
+          "actual_intervention_steps": 8,
+          "observed_full_local_window": true,
+          "actual_local_progress_change": 0.001944899559020996,
+          "actual_local_min_margin_change_m": 0.03833813741170007,
+          "prefix_matched": true
+        },
+        "uniform": {
+          "requested_laps": 1,
+          "completed_laps": 0,
+          "complete": false,
+          "status": "failure",
+          "dnf": true,
+          "timeout": false,
+          "failure_event": "off_track",
+          "lap_times": [],
+          "best_lap_time": null,
+          "mean_lap_time": null,
+          "median_lap_time": null,
+          "lap_time_std": null,
+          "steps": 21,
+          "elapsed_s": 1.0500000000000003,
+          "progress": 0.08155454990481796,
+          "valid_progress": 0.07648226774623765,
+          "min_margin_m": -0.011032846999387724,
+          "env_terminated": true,
+          "env_truncated": false,
+          "task_score": 0.07648226774623765,
+          "rollout_id": "rollout-000012",
+          "candidate_index": 0,
+          "requested_command": [
+            0.13858192987669302,
+            0.05740251485476346
+          ],
+          "requested_energy": 0.009,
+          "actual_residual_energy": 0.006835631343112276,
+          "actual_intervention_steps": 8,
+          "observed_full_local_window": false,
+          "actual_local_progress_change": null,
+          "actual_local_min_margin_change_m": null,
+          "prefix_matched": true
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "one fixed failing PPO controller, one deterministic course/reset",
+    "six anchor/duration pairs are not independent seeds; descriptive, not statistical evidence",
+    "proxy used local raw progress and center-point margin, not predicted whole-lap return",
+    "requested energy matched within context; actual residual energy may differ",
+    "one finite uniform-prior draw per context, including possible identical candidates",
+    "no independent-per-step comparison, no response update, no controller update, no claim of learning efficiency"
+  ]
+}

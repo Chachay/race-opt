@@ -137,3 +137,5 @@ pre-held-out `models.json`, `predictions.json` and `summary.json`.
 Raw histories/checkpoint/model files are not committed. The history format
 v2 adds observation limits and censored rollouts; v1 histories remain
 readable. No old controller, environment or PPO updater was changed.
+
+Subsequent experiment: [B — fixed response-model selection vs uniform prior](experiment-b.md).

@@ -57,7 +57,8 @@ Add a multiscale time-intervention prior, energy-matched independent and
 correlated sampling, held-out response identification and uncertainty tests.
 Only then evaluate whether learned intervention sampling improves yield and
 whether the improvement transfers to a new, exploration-free controller.
-No experimental policy updater or response estimator exists yet.
+A local response estimator and bounded selection diagnostic now exist;
+no experimental policy updater or adaptive exploration distribution exists yet.
 
 See [specification](../../docs/physics-ai/spec.md) and
 [experiment protocol](../../docs/physics-ai/experiment-protocol.md).
@@ -72,5 +73,14 @@ then predicts 18 withheld directions; the reference and local windows are
 subject to an explicit physical-step cap. A bounded observation is marked
 `censored` rather than assigning it a full-lap reward.
 `response_model.py` implements the local fit, and `experiment_a.py` contains
-the fixed design, fitting, scoring and budget checks. Experiment B is not
-implemented or run here.
+the fixed design, fitting, scoring and budget checks.
+
+## Bounded experiment B
+
+[Experiment B results](../../docs/physics-ai/experiment-b.md) compares
+a preselected response-model candidate with a uniform draw per paired
+anchor/duration block, using previously unmeasured directions and
+whole-task outcomes. The implementation reuses the A reference and A
+training-only fit, locks every choice before B interactions, and caps
+new physical interactions at 7,200. It is a fixed selection diagnostic,
+not an adaptive exploration or controller-training algorithm.

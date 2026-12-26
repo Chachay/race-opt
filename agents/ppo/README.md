@@ -1,0 +1,49 @@
+# PPO baseline
+
+Standard Stable-Baselines3 PPO (diagonal Gaussian exploration at each 50 ms
+control step), randomly initialized, with no teacher or simulator internals.
+It uses the shared body-frame observations and a one-lap reward adapter;
+the original environment reward and all existing agents are unchanged.
+
+Run from the repository root:
+
+```bash
+python -m pip install -r requirements-ppo.txt
+python -m agents.ppo.train train --output runs/ppo-seed0 --seed 0 --steps 20480
+python -m agents.ppo.train deploy --run runs/ppo-seed0 --output runs/ppo-seed0-deploy3 --laps 3
+```
+
+Install a CPU-only PyTorch wheel first if appropriate for your machine.
+Other lap counts are supported (e.g., 1 or 10) without retraining. Deploy
+is deterministic and does not fit the policy. A failed run reports the
+number of valid completed laps and the failure/timeout; a fast preceding
+lap is not evidence of a successful multi-lap run.
+
+Pilot defaults: 30 s per lap, 9 fixed preview distances (0–2 m ahead),
+two 64-unit Tanh layers per actor and critic, gamma=1 (undiscounted
+progress-plus-completion-time score), standard SB3 update. A finite task deadline
+is terminal for learning; the raw simulator termination flags are retained. These are
+provisional, not tuned settings or evidence of optimal PPO performance.
+Use the same observation/task config for experimental comparisons.
+
+PPO optimizes complete rollout batches: the CLI requires the requested
+step budget to be divisible by `--n-steps`; e.g. for 50,000 steps use
+`--n-steps 500 --batch-size 50`. The run directory stores configuration,
+dependency versions, commit identifier (if in a Git checkout), all
+physical transitions, checkpoint hash and counted training interactions.
+Deploy writes separate transition logs and metrics. Each deployment
+reports its own interaction count; aggregate all separate assessments
+if they are used for training decisions. The adapter logs the action
+received from SB3 (already clipped by SB3), not its unbounded Gaussian
+sample in the PPO rollout buffer.
+
+Independent episodes use the current fixed simulator reset. The
+consecutive-lap evaluation varies entering conditions endogenously;
+it does not establish generalization to unseen tracks or initial states.
+
+The research branch deliberately does not register these agents in the legacy
+runner CLI yet: its timeout/termination semantics are not the research
+evaluation contract.
+
+Smoke test: SB3 2.7.1, PyTorch 2.6.0+cpu, Gymnasium 1.2.3, NumPy 2.3.5.
+The smoke test establishes interface operation only, not controller quality.

@@ -50,6 +50,16 @@ External reference: GP-augmented MPCC (L. Hewig et al., 2020) reported
 9.61 s with noisy sensors. This result was obtained under different conditions
 and is not directly comparable.
 
+## Research branch: learning agents
+
+- [PPO](agents/ppo/README.md): standard Stable-Baselines3 baseline with a separate training/deployment interface.
+- [Experimental (WIP)](agents/experimental/README.md): planned structured-exploration agents.
+- [Research specification](docs/physics-ai/spec.md) and [experiment protocol](docs/physics-ai/experiment-protocol.md).
+
+The existing optimal-control agents and their benchmark table are unchanged.
+The learning-agent defaults are provisional and no comparative performance result
+has been established.
+
 ## Lineage and Acknowledgements
 race-opt is heavily inspired by the pioneering work of Alexander Liniger(@alexliniger) to the gym-racecar project.
 

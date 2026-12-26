@@ -22,9 +22,9 @@ Let $x_{t+1}=f(x_t,u_t)$, with unknown $f$, and $u_t=\pi_\theta(h_t)$, where $h_
 
 A temporary intervention $z=(a,L,\xi)$ specifies an anchor/start condition $a$, a duration $L$, and a coordinated input perturbation $\xi$. The corresponding modified behavior is $\tau_z$. The local closed-loop response is
 
-$
+$$
 \delta\tau=\tau_z-\tau_0 \approx \mathcal K_{\theta,c}v,
-$
+$$
 
 where $c$ denotes the intervention context, $v$ is the residual input sequence, and $\tau_0$ is a reference rollout under the same policy and matched initial conditions. For smooth continuous-time dynamics over a finite horizon, the linearized state response is an integral operator that is compact under appropriate regularity assumptions. This motivates measuring effective dimension, but does not establish that useful or constraint-feasible directions have low dimension.
 
@@ -46,9 +46,9 @@ Preserve the public environment I/O:
 
 For vehicle pose $(p,\psi)$ and track preview points $\gamma(s+\Delta s_j)$, use
 
-$
+$$
 \tilde p_j=R(-\psi)[\gamma(s+\Delta s_j)-p].
-$
+$$
 
 Body-frame velocities and yaw rate are already invariant under a common rigid transformation of vehicle and track. Use relative preview geometry (and curvature/width if required) together with body velocities in the controller. Absolute world position and yaw are not controller inputs. Unwrapped progress remains available for task evaluation and anchor management. Preview sampling distances and history size are configurable, fixed before each comparison, and identical for all learning baselines. Future geometry is known; future vehicle states are not.
 
@@ -68,13 +68,13 @@ For the default track, use the same off-track criterion as the environment. A si
 
 For a one-lap training task with declared time limit $T_{\max}$, an initial scalar reward adapter is
 
-$
+$$
 S(\tau)=
 \begin{cases}
 1+(T_{\max}-T_{\mathrm{lap}})/T_{\max}, & \text{valid completion},\\
 p_{\mathrm{valid}}, & \text{otherwise}.
 \end{cases}
-$
+$$
 
 Progress is clipped to the task range, and an invalid crossing is not credited as a completed lap. A stepwise reward can use differences of valid credited progress, plus the completion-time bonus, to telescope to this score when undiscounted. A discount below one changes this exact objective and must be recorded. This score ranks individual outcomes; it does not impose a probabilistic safety guarantee. DNF progress is a provisional cold-start learning signal, not the ultimate objective.
 
@@ -104,10 +104,10 @@ Use a regularized local response model with uncertainty rather than assuming a c
 
 For observed response matrix $Y$, Gram matrix $K$ and query kernel vector $k_*$,
 
-$
+$$
 \hat y_*=k_*^\top(K+\lambda I)^{-1}Y,\qquad
 U_*^2=\max(0,k_{**}-k_*^\top(K+\lambda I)^{-1}k_*).
-$
+$$
 
 Use separate/masked fits for trajectory differences and outcome components as necessary. Record score difference as an auxiliary scalar for initial racing acquisition; it is not a substitute for retaining raw outcomes. The uncertainty expression is an acquisition heuristic unless its probabilistic assumptions are established.
 
@@ -122,10 +122,10 @@ An exploration candidate is valuable ultimately if its collected experience impr
 ### 4.4 Controller update (pilot choice)
 
 Use self-imitation of better actual trials as a first implementation, not an external expert or an inferred “optimal” trajectory:
-$
+$$
 \mathcal L_\pi=\sum_i[S_i-S_0]_+\sum_t \|\pi_\theta(\tilde h_{i,t})-u_{i,t}\|^2
 +\lambda_\pi\mathcal L_{\rm preserve}.
-$
+$$
 Use the actual applied actions as targets. The preserve term regularizes unnecessary changes to baseline behavior. A candidate's score is not assumed to survive distillation: verify by a fresh exploration-free rollout; reject if not improved on the declared assessment. The pilot may fail to bootstrap from random policies and may overfit one initial condition. These are testable limitations.
 
 This changes the controller updater relative to standard PPO. Hold the updater fixed when comparing exploration methods, and include separately tuned PPO as an end-to-end benchmark. Do not use uncorrected PPO likelihood ratios for correlated latent interventions; a future PPO-compatible update must account for the actual sampling distribution.

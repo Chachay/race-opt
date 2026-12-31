@@ -53,6 +53,7 @@ and is not directly comparable.
 ## Research branch: learning agents
 
 - [PPO](agents/ppo/README.md): standard Stable-Baselines3 baseline with a separate training/deployment interface.
+- [TD3](agents/td3/README.md): standard off-policy Stable-Baselines3 baseline with the same task and evaluation contract.
 - [Experimental (WIP)](agents/experimental/README.md): planned structured-exploration agents.
 - [Research specification](docs/physics-ai/spec.md) and [experiment protocol](docs/physics-ai/experiment-protocol.md).
 

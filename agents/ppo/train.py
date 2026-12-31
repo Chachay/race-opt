@@ -9,6 +9,7 @@ from pathlib import Path
 from agents.common.evaluation import evaluate
 from agents.common.observation import ObservationConfig
 from agents.common.outcome import TaskConfig
+from agents.common.progress import TrainingProgress, make_evaluation_callback
 from agents.common.training_env import OneLapTrainingEnv
 from agents.ppo.agent import PPOAgent
 from agents.common.run import (ROOT, SCHEMA_VERSION, git_value, sha256, write_json,
@@ -29,6 +30,12 @@ def train(args):
         raise ValueError("--gamma must be in (0, 1]")
     if args.seed < 0 or args.threads < 1:
         raise ValueError("seed must be nonnegative and threads positive")
+    progress_every = getattr(args, "progress_every", 1000)
+    eval_every = getattr(args, "eval_every", 0)
+    eval_laps = getattr(args, "eval_laps", 1)
+    if progress_every < 0 or eval_every < 0 or eval_laps < 1:
+        raise ValueError("progress and eval intervals must be nonnegative, eval laps positive")
+    progress = TrainingProgress(args.steps, progress_every)
     torch.set_num_threads(args.threads)
     observation = ObservationConfig()
     task = TaskConfig(args.lap_limit)
@@ -49,6 +56,8 @@ def train(args):
         "hyperparams": hyperparams, "requested_training_steps": args.steps,
         "device": args.device, "reward": "one_lap_progress_and_time_v1",
         "initial_conditions": "default reset",
+        "monitoring": {"progress_every": progress_every, "eval_every": eval_every,
+                       "eval_laps": eval_laps, "eval_seed": args.seed},
     }
     write_json(run / "config.json", config)
     class ActionStdLogger(BaseCallback):
@@ -74,9 +83,18 @@ def train(args):
         def _on_training_end(self):
             self.record("training_end")
 
-    with (run / "train.jsonl").open("w") as log, (run / "policy_std.jsonl").open("w") as std_log:
+    eval_callback = make_evaluation_callback(
+        every=eval_every, laps=eval_laps, seed=args.seed, run=run,
+        observation=observation, task=task, agent_class=PPOAgent,
+        env_factory=make_env,
+    )
+    with (run / "train.jsonl").open("w", buffering=1) as log, (run / "policy_std.jsonl").open("w") as std_log:
+        def log_transition(item):
+            log.write(json.dumps(item, allow_nan=False) + "\n")
+            progress.observe(item)
+
         adapter = OneLapTrainingEnv(raw, observation, task,
-                                    on_transition=lambda item: log.write(json.dumps(item, allow_nan=False) + "\n"))
+                                    on_transition=log_transition)
         env = Monitor(adapter, filename=str(run / "ppo"))
         try:
             model = PPO(
@@ -85,8 +103,12 @@ def train(args):
                 **hyperparams,
             )
             started = time.perf_counter()
-            model.learn(total_timesteps=args.steps, callback=ActionStdLogger(std_log))
+            callbacks = [ActionStdLogger(std_log)]
+            if eval_callback is not None:
+                callbacks.append(eval_callback)
+            model.learn(total_timesteps=args.steps, callback=callbacks)
             elapsed = time.perf_counter() - started
+            progress.finish()
             if model.num_timesteps != args.steps or adapter.total_steps != args.steps:
                 raise RuntimeError("Physical interaction count does not match the declared budget")
             model.save(str(run / "model"))
@@ -95,6 +117,10 @@ def train(args):
                 "training_physical_time_s": adapter.total_steps * raw.dt,
                 "training_wall_time_s": elapsed,
                 "episodes_started": adapter.episodes,
+                **progress.summary(),
+                "evaluation_steps": eval_callback.evaluation_steps if eval_callback else 0,
+                "total_interaction_steps": adapter.total_steps + (
+                    eval_callback.evaluation_steps if eval_callback else 0),
                 "checkpoint_sha256": sha256(run / "model.zip"),
                 "device_used": str(model.device),
             }
@@ -113,7 +139,8 @@ def deploy(args):
         raise ValueError("Unsupported saved policy configuration")
     checkpoint = run / "model.zip"
     digest = sha256(checkpoint)
-    if digest != json.loads((run / "summary.json").read_text())["checkpoint_sha256"]:
+    training_summary = json.loads((run / "summary.json").read_text())
+    if digest != training_summary["checkpoint_sha256"]:
         raise ValueError("Checkpoint hash does not match training summary")
     if args.laps < 1 or args.seed < 0:
         raise ValueError("laps must be positive and seed nonnegative")
@@ -132,7 +159,9 @@ def deploy(args):
             "checkpoint_sha256": digest, "algorithm": config["algorithm"],
             "observation": config["observation"], "task": config["task"],
             "training_steps": config["requested_training_steps"],
-            "total_interaction_steps_including_this_deploy": config["requested_training_steps"] + result["steps"],
+            "training_evaluation_steps": training_summary.get("evaluation_steps", 0),
+            "total_interaction_steps_including_this_deploy":
+                config["requested_training_steps"] + training_summary.get("evaluation_steps", 0) + result["steps"],
             "evaluation_environment": metadata(raw),
         })
         write_json(output / "metrics.json", result)
@@ -155,6 +184,12 @@ def main():
     tr.add_argument("--learning-rate", type=float, default=3e-4)
     tr.add_argument("--device", default="cpu")
     tr.add_argument("--threads", type=int, default=1)
+    tr.add_argument("--progress-every", type=int, default=1000,
+                    help="training progress interval in steps; 0 disables live lines")
+    tr.add_argument("--eval-every", type=int, default=0,
+                    help="extra frozen-policy evaluation interval in training steps; 0 disables")
+    tr.add_argument("--eval-laps", type=int, default=1,
+                    help="consecutive laps requested per frozen-policy evaluation")
     de = sub.add_parser("deploy")
     de.add_argument("--run", required=True)
     de.add_argument("--output", required=True)

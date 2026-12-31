@@ -54,3 +54,25 @@ SB3 2.7.1 and PyTorch 2.6.0+cpu. All 16 original tests passed, followed by a
 The smoke test establishes interface operation only, not controller quality.
 
 The first five-seed pilot is recorded in [pilot-20480.md](../../docs/physics-ai/pilot-20480.md).
+
+
+## Live CLI progress
+
+Training reports completed laps, terminal episodes, DNF/timeout counts,
+the last 100 terminal episodes' completion rate, current and maximum valid
+progress, last valid lap time, and best valid lap time. A first completed lap
+or a new best lap is reported immediately. The default interval is 1,000
+training steps; change it with `--progress-every 500` or set it to 0 to
+disable these lines. These are exploratory training trajectories.
+`train.jsonl` is flushed after every transition for live monitoring.
+
+To also monitor the current deterministic policy, add
+`--eval-every 5000 --eval-laps 1` to the training command. This evaluates
+without exploration or parameter updates in a separate environment at the
+first rollout boundary at or after each interval, and after the final update.
+For PPO, intervals are rounded up to rollout boundaries; TD3 uses one-step
+rollouts. Evaluation is off by default and adds physical interactions, which
+are counted separately in `eval.jsonl` and `summary.json` (the training
+wall-clock time includes evaluation). Each assessment reports completion,
+valid progress and lap time. It never adds its transitions to training.
+The fixed simulator reset does not measure initial-condition generalization.

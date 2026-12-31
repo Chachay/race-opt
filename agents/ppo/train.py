@@ -1,6 +1,7 @@
 """Train ordinary SB3 PPO from scratch, or evaluate a saved frozen policy."""
 
 import argparse
+from contextlib import nullcontext
 from dataclasses import asdict
 import json
 import time
@@ -10,7 +11,8 @@ from agents.common.evaluation import evaluate
 from agents.common.observation import ObservationConfig
 from agents.common.outcome import TaskConfig
 from agents.common.progress import TrainingProgress, make_evaluation_callback
-from agents.common.training_env import OneLapTrainingEnv
+from agents.common.vector_training import (add_runtime_args, runtime_config, build_env,
+                                           make_telemetry_callback, verify_budget)
 from agents.ppo.agent import PPOAgent
 from agents.common.run import (ROOT, SCHEMA_VERSION, git_value, sha256, write_json,
                                metadata, make_env)
@@ -19,13 +21,14 @@ from agents.common.run import (ROOT, SCHEMA_VERSION, git_value, sha256, write_js
 def train(args):
     import torch
     from stable_baselines3 import PPO
-    from stable_baselines3.common.monitor import Monitor
     from stable_baselines3.common.callbacks import BaseCallback
 
-    if args.steps <= 0 or args.n_steps < 2 or args.steps % args.n_steps:
-        raise ValueError("--steps must be a positive multiple of --n-steps (exact budget)")
-    if args.batch_size < 2 or args.n_steps % args.batch_size:
-        raise ValueError("--batch-size must divide --n-steps and be at least 2")
+    runtime = runtime_config(args)
+    rollout_size = args.n_steps * runtime["n_envs"]
+    if args.steps <= 0 or args.n_steps < 1 or rollout_size < 2 or args.steps % rollout_size:
+        raise ValueError("--steps must be a positive multiple of --n-steps * --n-envs (exact budget; rollout >= 2)")
+    if args.batch_size < 2 or rollout_size % args.batch_size:
+        raise ValueError("--batch-size must divide --n-steps * --n-envs and be at least 2")
     if not 0 < args.gamma <= 1:
         raise ValueError("--gamma must be in (0, 1]")
     if args.seed < 0 or args.threads < 1:
@@ -56,10 +59,14 @@ def train(args):
         "hyperparams": hyperparams, "requested_training_steps": args.steps,
         "device": args.device, "reward": "one_lap_progress_and_time_v1",
         "initial_conditions": "default reset",
+        "runtime": runtime,
         "monitoring": {"progress_every": progress_every, "eval_every": eval_every,
                        "eval_laps": eval_laps, "eval_seed": args.seed},
     }
+    config["rollout_size"] = rollout_size
     write_json(run / "config.json", config)
+    dt, action_schema = raw.dt, raw.ACT_SCHEMA
+    raw.close()
     class ActionStdLogger(BaseCallback):
         """Record the actual learned diagonal Gaussian scale, without sampling."""
         def __init__(self, stream):
@@ -70,7 +77,7 @@ def train(args):
             std = self.model.policy.log_std.detach().exp().cpu().tolist()
             self.stream.write(json.dumps({
                 "event": event, "training_steps": self.model.num_timesteps,
-                "sigma": dict(zip(raw.ACT_SCHEMA, std)),
+                "sigma": dict(zip(action_schema, std)),
             }, allow_nan=False) + "\n")
             self.stream.flush()
 
@@ -88,38 +95,40 @@ def train(args):
         observation=observation, task=task, agent_class=PPOAgent,
         env_factory=make_env,
     )
-    with (run / "train.jsonl").open("w", buffering=1) as log, (run / "policy_std.jsonl").open("w") as std_log:
-        def log_transition(item):
-            log.write(json.dumps(item, allow_nan=False) + "\n")
-            progress.observe(item)
-
-        adapter = OneLapTrainingEnv(raw, observation, task,
-                                    on_transition=log_transition)
-        env = Monitor(adapter, filename=str(run / "ppo"))
+    log_context = ((run / "train.jsonl").open("w", buffering=1)
+                   if runtime["transition_log"] == "full" else nullcontext(None))
+    with log_context as log, (run / "policy_std.jsonl").open("w") as std_log:
+        env = build_env(task, observation, run, "ppo", runtime)
+        telemetry = make_telemetry_callback(progress, log, runtime)
+        model = None
         try:
             model = PPO(
                 "MlpPolicy", env, seed=args.seed, device=args.device, verbose=1,
+                tensorboard_log=str(run / "tensorboard") if runtime["tensorboard"] else None,
                 policy_kwargs=dict(net_arch=config["policy"]["net_arch"], activation_fn=torch.nn.Tanh),
                 **hyperparams,
             )
             started = time.perf_counter()
-            callbacks = [ActionStdLogger(std_log)]
+            callbacks = [telemetry, ActionStdLogger(std_log)]
             if eval_callback is not None:
                 callbacks.append(eval_callback)
             model.learn(total_timesteps=args.steps, callback=callbacks)
             elapsed = time.perf_counter() - started
-            progress.finish()
-            if model.num_timesteps != args.steps or adapter.total_steps != args.steps:
-                raise RuntimeError("Physical interaction count does not match the declared budget")
+            if runtime["tensorboard"]:
+                telemetry.report()
+                model.logger.dump(step=model.num_timesteps)
+            steps, episodes = verify_budget(env, model, telemetry, args.steps)
             model.save(str(run / "model"))
             summary = {
-                "training_steps": adapter.total_steps,
-                "training_physical_time_s": adapter.total_steps * raw.dt,
+                "training_steps": steps,
+                "training_physical_time_s": steps * dt,
                 "training_wall_time_s": elapsed,
-                "episodes_started": adapter.episodes,
+                "training_steps_per_s": steps / elapsed,
+                "runtime": runtime,
+                "episodes_started": episodes,
                 **progress.summary(),
                 "evaluation_steps": eval_callback.evaluation_steps if eval_callback else 0,
-                "total_interaction_steps": adapter.total_steps + (
+                "total_interaction_steps": steps + (
                     eval_callback.evaluation_steps if eval_callback else 0),
                 "checkpoint_sha256": sha256(run / "model.zip"),
                 "device_used": str(model.device),
@@ -127,7 +136,11 @@ def train(args):
             write_json(run / "summary.json", summary)
             print(json.dumps(summary, indent=2))
         finally:
-            env.close()
+            try:
+                if model is not None and hasattr(model, "_logger"):
+                    model.logger.close()
+            finally:
+                env.close()
 
 
 def deploy(args):
@@ -190,6 +203,7 @@ def main():
                     help="extra frozen-policy evaluation interval in training steps; 0 disables")
     tr.add_argument("--eval-laps", type=int, default=1,
                     help="consecutive laps requested per frozen-policy evaluation")
+    add_runtime_args(tr)
     de = sub.add_parser("deploy")
     de.add_argument("--run", required=True)
     de.add_argument("--output", required=True)

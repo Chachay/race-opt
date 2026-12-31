@@ -49,7 +49,8 @@ progress, last valid lap time, and best valid lap time. A first completed lap
 or a new best lap is reported immediately. The default interval is 1,000
 training steps; change it with `--progress-every 500` or set it to 0 to
 disable these lines. These are exploratory training trajectories.
-`train.jsonl` is flushed after every transition for live monitoring.
+`train.jsonl` is flushed after every transition for live monitoring, unless
+`--transition-log none` is selected.
 
 To also monitor the current deterministic policy, add
 `--eval-every 5000 --eval-laps 1` to the training command. This evaluates
@@ -61,3 +62,23 @@ are counted separately in `eval.jsonl` and `summary.json` (the training
 wall-clock time includes evaluation). Each assessment reports completion,
 valid progress and lap time. It never adds its transitions to training.
 The fixed simulator reset does not measure initial-condition generalization.
+
+
+## Parallel training and TensorBoard
+
+```powershell
+python -m pip install tensorboard
+python -m agents.td3.train train --output runs/td3-4env-gpu --steps 102400 --n-envs 4 --device cuda --tensorboard --eval-every 5120
+python -m tensorboard.main --logdir runs --port 6006
+```
+
+TD3 uses the same vector runtime, logs and TensorBoard metrics as [PPO](../ppo/README.md).
+For exact aggregate budgets, training steps, warm-up steps and buffer capacity
+must each be divisible by the number of environments. With four environments,
+each vector step collects four transitions and performs four gradient
+updates after warm-up, maintaining one gradient update per training transition.
+This does not imply identical learning dynamics: transitions are collected
+and updates are applied in groups, and SB3 uses independent action noise per
+worker. `replay_buffer_size` reports SB3 vector entries;
+`replay_buffer_transitions` reports the actual number of stored transitions.
+Defaults preserve the original one-environment CPU configuration.

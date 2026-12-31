@@ -27,7 +27,8 @@ provisional, not tuned settings or evidence of optimal PPO performance.
 Use the same observation/task config for experimental comparisons.
 
 PPO optimizes complete rollout batches: the CLI requires the requested
-step budget to be divisible by `--n-steps`; e.g. for 50,000 steps use
+step budget and the minibatch size to align with the total rollout size
+(`--n-steps * --n-envs`); for 50,000 steps with one environment use
 `--n-steps 500 --batch-size 50`. The run directory stores configuration,
 dependency versions, commit identifier (if in a Git checkout), all
 physical transitions, checkpoint hash and counted training interactions.
@@ -64,7 +65,8 @@ progress, last valid lap time, and best valid lap time. A first completed lap
 or a new best lap is reported immediately. The default interval is 1,000
 training steps; change it with `--progress-every 500` or set it to 0 to
 disable these lines. These are exploratory training trajectories.
-`train.jsonl` is flushed after every transition for live monitoring.
+`train.jsonl` is flushed after every transition for live monitoring, unless
+`--transition-log none` is selected.
 
 To also monitor the current deterministic policy, add
 `--eval-every 5000 --eval-laps 1` to the training command. This evaluates
@@ -76,3 +78,63 @@ are counted separately in `eval.jsonl` and `summary.json` (the training
 wall-clock time includes evaluation). Each assessment reports completion,
 valid progress and lap time. It never adds its transitions to training.
 The fixed simulator reset does not measure initial-condition generalization.
+
+
+## Parallel training, GPU and live graphs
+
+Defaults are still one environment, CPU, full transition logging, no TensorBoard.
+To keep the total PPO rollout size at 1,024 while using four independent
+simulation processes and CUDA:
+
+```powershell
+python -m pip install tensorboard
+python -m agents.ppo.train train --output runs/ppo-4env-gpu --steps 2048000 --n-envs 4 --n-steps 256 --device cuda --tensorboard --eval-every 5120
+```
+
+`--vec-env auto` chooses DummyVecEnv for one environment and spawn-based
+SubprocVecEnv otherwise (Windows compatible). Use `--vec-env dummy` for
+serial vectorized simulation. Each worker runs the same physics and task,
+with independent SB3 seed offsets. GPU is used by the policy, not physics.
+Per-environment horizon changes when splitting a fixed rollout, so the
+learning behavior and sample efficiency can differ even with identical
+aggregate rollout size. The fixed start state remains unchanged.
+
+With `--tensorboard`, launch a separate terminal from the same environment:
+
+```powershell
+python -m tensorboard.main --logdir runs --port 6006
+```
+
+Open http://localhost:6006 in a browser. Racing progress, recent finish rate,
+DNF and timeout counts, lap times (once available), evaluation progress,
+and throughput are in `race/`, `eval/`, and `perf/`; SB3 logs its own
+rollout and training scalars in the same run. Custom scalars are flushed
+every `--tb-every 1024` aggregate steps and at training completion; the
+standard losses follow the SB3 logging cadence. Evaluation uses the
+separate budget and retains its own log. For LAN viewing, bind to the
+PC's private network address and restrict the firewall to the trusted
+local network; do not expose TensorBoard to the public internet.
+
+Full transition logging remains the default, with one parent-owned
+`train.jsonl` in global step order (within a vector step, environment
+rank order). In a multi-environment run, `env_id` and `env_step` identify
+the worker and its local counter, and `episode` is local to that worker.
+`--transition-log none` avoids raw transition serialization and disk I/O;
+CLI output, summaries, policy std, per-env monitor CSV, evaluation logs
+and TensorBoard remain. Choose full logging for experiments requiring
+trajectory-level analysis.
+
+### Throughput benchmark
+
+```powershell
+python -m tools.benchmark_throughput --output runs/throughput01 --envs 1 2 4 8 --devices cpu cuda --steps 20480 --tensorboard
+```
+
+This sequentially compares CPU/GPU and vector sizes, with total rollout
+size fixed to 1,024, identical aggregate training steps and no evaluation.
+It defaults to `--transition-log none` for throughput testing; use
+`--transition-log full` to measure the research logging overhead.
+The table `throughput.csv` gives measured training steps/s and projected
+training-only minutes for 2,048,000 steps. 1,138 steps/s is approximately
+30 min; evaluation and setup add time. Choose the best configuration
+on the target PC rather than assuming CUDA or more processes is faster.

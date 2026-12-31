@@ -33,6 +33,9 @@ class TrainingProgressTest(unittest.TestCase):
         monitor.finish()
         self.assertIn("progress=10.0%", lines[-1])
         self.assertEqual(monitor.summary()["training_best_valid_lap_time"], 10.8)
+        self.assertEqual(monitor.summary()["training_first_valid_lap_step"], 3)
+        self.assertEqual(monitor.scalars()["race/recent_finish_pct"], 60.0)
+        self.assertAlmostEqual(monitor.scalars()["race/recent_mean_lap_s"], (11.5 + 12.5 + 10.8) / 3)
 
     def test_quiet_mode_still_records_metrics(self):
         lines = []

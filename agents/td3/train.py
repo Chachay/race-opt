@@ -1,6 +1,7 @@
 """Train ordinary SB3 TD3 from scratch, or evaluate a saved frozen policy."""
 
 import argparse
+from contextlib import nullcontext
 from dataclasses import asdict
 import json
 import math
@@ -14,7 +15,8 @@ from agents.common.observation import ObservationConfig
 from agents.common.outcome import TaskConfig
 from agents.common.progress import TrainingProgress, make_evaluation_callback
 from agents.common.run import SCHEMA_VERSION, make_env, metadata, sha256, write_json
-from agents.common.training_env import OneLapTrainingEnv
+from agents.common.vector_training import (add_runtime_args, runtime_config, build_env,
+                                           make_telemetry_callback, verify_budget)
 from agents.td3.agent import TD3Agent
 
 
@@ -37,9 +39,14 @@ def train(args):
 
     import torch
     from stable_baselines3 import TD3
-    from stable_baselines3.common.monitor import Monitor
     from stable_baselines3.common.noise import NormalActionNoise
 
+    runtime = runtime_config(args)
+    n_envs = runtime["n_envs"]
+    if args.steps % n_envs or args.learning_starts % n_envs:
+        raise ValueError("--steps and --learning-starts must be multiples of --n-envs")
+    if args.buffer_size % n_envs:
+        raise ValueError("--buffer-size must be a multiple of --n-envs")
     progress_every = getattr(args, "progress_every", 1000)
     eval_every = getattr(args, "eval_every", 0)
     eval_laps = getattr(args, "eval_laps", 1)
@@ -56,7 +63,7 @@ def train(args):
         learning_rate=args.learning_rate,
         buffer_size=args.buffer_size, learning_starts=args.learning_starts,
         batch_size=args.batch_size, gamma=args.gamma, tau=0.005,
-        train_freq=1, gradient_steps=1, policy_delay=2,
+        train_freq=1, gradient_steps=n_envs, policy_delay=2,
         target_policy_noise=0.2, target_noise_clip=0.5,
     )
     policy = {"net_arch": {"pi": [64, 64], "qf": [64, 64]},
@@ -74,6 +81,7 @@ def train(args):
         "requested_training_steps": args.steps,
         "device": args.device, "reward": "one_lap_progress_and_time_v1",
         "initial_conditions": "default reset",
+        "runtime": runtime,
         "monitoring": {"progress_every": progress_every, "eval_every": eval_every,
                        "eval_laps": eval_laps, "eval_seed": args.seed},
     }
@@ -84,24 +92,23 @@ def train(args):
         mean=np.zeros(raw.action_space.shape, dtype=np.float32),
         sigma=np.full(raw.action_space.shape, args.action_noise, dtype=np.float32),
     )
+    dt = raw.dt
+    raw.close()
     eval_callback = make_evaluation_callback(
         every=eval_every, laps=eval_laps, seed=args.seed, run=run,
         observation=observation, task=task, agent_class=TD3Agent,
         env_factory=make_env,
     )
-    with (run / "train.jsonl").open("w", buffering=1) as log:
-        def log_transition(item):
-            log.write(json.dumps(item, allow_nan=False) + "\n")
-            progress.observe(item)
-
-        adapter = OneLapTrainingEnv(
-            raw, observation, task,
-            on_transition=log_transition,
-        )
-        env = Monitor(adapter, filename=str(run / "td3"))
+    log_context = ((run / "train.jsonl").open("w", buffering=1)
+                   if runtime["transition_log"] == "full" else nullcontext(None))
+    with log_context as log:
+        env = build_env(task, observation, run, "td3", runtime)
+        telemetry = make_telemetry_callback(progress, log, runtime)
+        model = None
         try:
             model = TD3(
                 "MlpPolicy", env, seed=args.seed, device=args.device, verbose=1,
+                tensorboard_log=str(run / "tensorboard") if runtime["tensorboard"] else None,
                 action_noise=noise,
                 policy_kwargs=dict(
                     net_arch=policy["net_arch"], activation_fn=torch.nn.Tanh,
@@ -110,32 +117,43 @@ def train(args):
                 **hyperparams,
             )
             started = time.perf_counter()
-            model.learn(total_timesteps=args.steps, callback=eval_callback)
+            callbacks = [telemetry]
+            if eval_callback is not None:
+                callbacks.append(eval_callback)
+            model.learn(total_timesteps=args.steps, callback=callbacks)
             elapsed = time.perf_counter() - started
-            progress.finish()
-            if model.num_timesteps != args.steps or adapter.total_steps != args.steps:
-                raise RuntimeError("Physical interaction count does not match the declared budget")
+            if runtime["tensorboard"]:
+                telemetry.report()
+                model.logger.dump(step=model.num_timesteps)
+            steps, episodes = verify_budget(env, model, telemetry, args.steps)
             if model._n_updates <= 0:
                 raise RuntimeError("No TD3 gradient updates were performed")
             model.save(str(run / "model"))
             summary = {
-                "training_steps": adapter.total_steps,
-                "training_physical_time_s": adapter.total_steps * raw.dt,
+                "training_steps": steps,
+                "training_physical_time_s": steps * dt,
                 "training_wall_time_s": elapsed,
-                "episodes_started": adapter.episodes,
+                "training_steps_per_s": steps / elapsed,
+                "runtime": runtime,
+                "episodes_started": episodes,
                 **progress.summary(),
                 "evaluation_steps": eval_callback.evaluation_steps if eval_callback else 0,
-                "total_interaction_steps": adapter.total_steps + (
+                "total_interaction_steps": steps + (
                     eval_callback.evaluation_steps if eval_callback else 0),
                 "gradient_updates": model._n_updates,
                 "replay_buffer_size": model.replay_buffer.size(),
+                "replay_buffer_transitions": model.replay_buffer.size() * n_envs,
                 "checkpoint_sha256": sha256(run / "model.zip"),
                 "device_used": str(model.device),
             }
             write_json(run / "summary.json", summary)
             print(json.dumps(summary, indent=2))
         finally:
-            env.close()
+            try:
+                if model is not None and hasattr(model, "_logger"):
+                    model.logger.close()
+            finally:
+                env.close()
 
 
 def deploy(args):
@@ -203,6 +221,7 @@ def main():
                     help="extra frozen-policy evaluation interval in training steps; 0 disables")
     tr.add_argument("--eval-laps", type=int, default=1,
                     help="consecutive laps requested per frozen-policy evaluation")
+    add_runtime_args(tr)
     de = sub.add_parser("deploy")
     de.add_argument("--run", required=True)
     de.add_argument("--output", required=True)

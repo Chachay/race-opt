@@ -10,11 +10,12 @@ from .reward import race_score
 
 class OneLapTrainingEnv(gym.Wrapper):
     def __init__(self, env, observation=ObservationConfig(), task=TaskConfig(),
-                 on_transition=None):
+                 on_transition=None, return_transition=False):
         super().__init__(env)
         self.observation_config = observation
         self.task_config = task
         self.on_transition = on_transition
+        self.return_transition = return_transition
         check_track(env.track_view())
         self.observation_space = gym.spaces.Box(
             low=-np.inf, high=np.inf, shape=(observation.size,), dtype=np.float32
@@ -47,14 +48,18 @@ class OneLapTrainingEnv(gym.Wrapper):
         info = dict(info)
         info.update(environment_reward=float(original_reward), task_score=score,
                     race_outcome=outcome.metrics())
-        if self.on_transition is not None:
-            self.on_transition({
+        if self.on_transition is not None or self.return_transition:
+            transition = {
                 "step": self.total_steps, "episode": self.episodes,
                 "obs": self._raw_obs.tolist(), "canonical_obs": self._canonical_obs.tolist(),
                 "command": command.tolist(), "applied_action": applied.tolist(),
                 "next_obs": np.asarray(obs).tolist(), "next_canonical_obs": features.tolist(),
-                "reward": reward, "info": info,
-            })
+                "reward": reward, "info": dict(info),
+            }
+            if self.on_transition is not None:
+                self.on_transition(transition)
+            if self.return_transition:
+                info["_training_transition"] = transition
         self._raw_obs = np.array(obs, copy=True)
         self._canonical_obs = features.copy()
         # The declared deadline is part of the finite-task objective, so no

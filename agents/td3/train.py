@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
+from agents.common.checkpoint import add_checkpoint_args, checkpoint_control, save_checkpoint
 from agents.common.evaluation import evaluate
 from agents.common.observation import ObservationConfig
 from agents.common.outcome import TaskConfig
@@ -120,7 +121,12 @@ def train(args):
             callbacks = [telemetry]
             if eval_callback is not None:
                 callbacks.append(eval_callback)
-            model.learn(total_timesteps=args.steps, callback=callbacks)
+            try:
+                with checkpoint_control(run, args) as checkpoint:
+                    model.learn(total_timesteps=args.steps, callback=[*callbacks, checkpoint])
+            except KeyboardInterrupt:
+                print("Training interrupted; see checkpoints directory.", flush=True)
+                return
             elapsed = time.perf_counter() - started
             if runtime["tensorboard"]:
                 telemetry.report()
@@ -129,6 +135,7 @@ def train(args):
             if model._n_updates <= 0:
                 raise RuntimeError("No TD3 gradient updates were performed")
             model.save(str(run / "model"))
+            save_checkpoint(model, run, "final", getattr(args, "keep_checkpoints", 3))
             summary = {
                 "training_steps": steps,
                 "training_physical_time_s": steps * dt,
@@ -222,6 +229,7 @@ def main():
     tr.add_argument("--eval-laps", type=int, default=1,
                     help="consecutive laps requested per frozen-policy evaluation")
     add_runtime_args(tr)
+    add_checkpoint_args(tr)
     de = sub.add_parser("deploy")
     de.add_argument("--run", required=True)
     de.add_argument("--output", required=True)

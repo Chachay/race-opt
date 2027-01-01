@@ -11,7 +11,7 @@ from agents.common.training_env import OneLapTrainingEnv
 
 
 def add_runtime_args(parser):
-    parser.add_argument("--start-mode", choices=("fixed", "random", "random-speed"), default="fixed")
+    parser.add_argument("--start-mode", choices=("fixed", "random", "random-speed", "random-offset"), default="fixed")
     parser.add_argument("--n-envs", type=int, default=1,
                         help="number of independent training environments")
     parser.add_argument("--vec-env", choices=("auto", "dummy", "subproc"), default="auto",

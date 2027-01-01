@@ -20,7 +20,7 @@ class OneLapTrainingEnv(gym.Wrapper):
         self.observation_space = gym.spaces.Box(
             low=-np.inf, high=np.inf, shape=(observation.size,), dtype=np.float32
         )
-        if start_mode not in ('fixed', 'random'):
+        if start_mode not in ('fixed', 'random', 'random-speed'):
             raise ValueError('Invalid start_mode')
         self.start_mode = start_mode
         self.tracker = None
@@ -28,11 +28,13 @@ class OneLapTrainingEnv(gym.Wrapper):
         self.episodes = 0
 
     def reset(self, **kwargs):
-        if self.start_mode == 'random':
+        if self.start_mode != 'fixed':
             if kwargs.get('seed') is not None or not hasattr(self, '_start_rng'):
                 self._start_rng = np.random.default_rng(kwargs.get('seed'))
             options = dict(kwargs.get('options') or {})
             options['start_s'] = float(self._start_rng.uniform(0, self.env.track_view().L))
+            if self.start_mode == 'random-speed':
+                options['start_vx'] = float(self._start_rng.uniform(0.5, 2.0))
             kwargs['options'] = options
         obs, info = self.env.reset(**kwargs)
         self._start_progress = float(info['progress'])
@@ -52,7 +54,7 @@ class OneLapTrainingEnv(gym.Wrapper):
         command = np.asarray(action, dtype=np.float32)
         applied = np.clip(command, self.action_space.low, self.action_space.high)
         obs, original_reward, terminated, truncated, info = self.env.step(applied)
-        if self.start_mode == 'random':
+        if self.start_mode != 'fixed':
             info = dict(info)
             p = float(info['progress']) - self._start_progress
             crossing = self._relative_progress < 1.0 <= p

@@ -10,7 +10,7 @@ from .reward import race_score
 
 class OneLapTrainingEnv(gym.Wrapper):
     def __init__(self, env, observation=ObservationConfig(), task=TaskConfig(),
-                 on_transition=None, return_transition=False):
+                 on_transition=None, return_transition=False, start_mode='fixed'):
         super().__init__(env)
         self.observation_config = observation
         self.task_config = task
@@ -20,12 +20,25 @@ class OneLapTrainingEnv(gym.Wrapper):
         self.observation_space = gym.spaces.Box(
             low=-np.inf, high=np.inf, shape=(observation.size,), dtype=np.float32
         )
+        if start_mode not in ('fixed', 'random'):
+            raise ValueError('Invalid start_mode')
+        self.start_mode = start_mode
         self.tracker = None
         self.total_steps = 0
         self.episodes = 0
 
     def reset(self, **kwargs):
+        if self.start_mode == 'random':
+            if kwargs.get('seed') is not None or not hasattr(self, '_start_rng'):
+                self._start_rng = np.random.default_rng(kwargs.get('seed'))
+            options = dict(kwargs.get('options') or {})
+            options['start_s'] = float(self._start_rng.uniform(0, self.env.track_view().L))
+            kwargs['options'] = options
         obs, info = self.env.reset(**kwargs)
+        self._start_progress = float(info['progress'])
+        self._relative_progress = 0.0
+        self._previous_time = float(info['time'])
+        info = dict(info, progress=0.0, lap=0, start_progress=self._start_progress)
         self.tracker = LapTracker(self.env.track_view(), obs, info, 1, self.task_config)
         self._score = race_score(self.tracker.outcome, self.task_config)
         self._raw_obs = np.array(obs, copy=True)
@@ -39,6 +52,18 @@ class OneLapTrainingEnv(gym.Wrapper):
         command = np.asarray(action, dtype=np.float32)
         applied = np.clip(command, self.action_space.low, self.action_space.high)
         obs, original_reward, terminated, truncated, info = self.env.step(applied)
+        if self.start_mode == 'random':
+            info = dict(info)
+            p = float(info['progress']) - self._start_progress
+            crossing = self._relative_progress < 1.0 <= p
+            info.update(progress=p, lap=int(crossing), lap_complete=crossing,
+                        start_progress=self._start_progress)
+            info.pop('lap_cross_time', None)
+            if crossing:
+                alpha = (1.0 - self._relative_progress) / (p - self._relative_progress)
+                info['lap_cross_time'] = self._previous_time + alpha * (float(info['time']) - self._previous_time)
+            self._relative_progress = p
+            self._previous_time = float(info['time'])
         outcome = self.tracker.update(obs, info, terminated, truncated)
         score = race_score(outcome, self.task_config)
         reward = score - self._score

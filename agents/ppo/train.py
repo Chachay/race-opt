@@ -61,7 +61,7 @@ def train(args):
                    "activation": "Tanh"},
         "hyperparams": hyperparams, "requested_training_steps": args.steps,
         "device": args.device, "reward": "one_lap_progress_and_time_v1",
-        "initial_conditions": "default reset",
+        "initial_conditions": ("uniform centerline start, full lap" if runtime.get("start_mode") == "random" else "default reset"),
         "runtime": runtime,
         "monitoring": {"progress_every": progress_every, "eval_every": eval_every,
                        "eval_laps": eval_laps, "eval_seed": args.seed},

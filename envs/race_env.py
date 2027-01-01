@@ -172,7 +172,10 @@ class RacingEnvBase(gym.Env):
     self.v.x   = np.array([self.path.X(s0), self.path.Y(s0), phi0],
                     dtype=np.float64)
     ### Initial Vehicle state [vx, vy, yaw rate] in vehicle coordinates
-    self.v.dq  = np.array([1.0, 0., 0.],
+    vx0 = float((options or {}).get('start_vx', 1.0))
+    if not np.isfinite(vx0) or vx0 < 0:
+      raise ValueError('start_vx must be finite and nonnegative')
+    self.v.dq  = np.array([vx0, 0., 0.],
                     dtype=np.float64)
 
     self._state = {

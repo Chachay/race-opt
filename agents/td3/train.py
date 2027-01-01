@@ -120,6 +120,13 @@ def train(args):
                 ),
                 **hyperparams,
             )
+            initial_steps = 0
+            if args.initial_history:
+                from agents.common.experience import seed_replay
+                history = seed_replay(model, args.initial_history, config)
+                initial_steps = history["steps"]
+                config["initial_history"] = {"path": str(args.initial_history), **history}
+                write_json(run / "config.json", config)
             started = time.perf_counter()
             callbacks = [telemetry]
             if eval_callback is not None:
@@ -148,7 +155,8 @@ def train(args):
                 "episodes_started": episodes,
                 **progress.summary(),
                 "evaluation_steps": eval_callback.evaluation_steps if eval_callback else 0,
-                "total_interaction_steps": steps + (
+                "initial_history_steps": initial_steps,
+                "total_interaction_steps": initial_steps + steps + (
                     eval_callback.evaluation_steps if eval_callback else 0),
                 "gradient_updates": model._n_updates,
                 "replay_buffer_size": model.replay_buffer.size(),
@@ -216,6 +224,7 @@ def main():
     tr.add_argument("--output", required=True)
     tr.add_argument("--steps", type=int, default=20480)
     tr.add_argument("--n-steps", type=int, default=1, help="n-step replay return horizon")
+    tr.add_argument("--initial-history", type=Path, help="Seed replay from collected history")
     tr.add_argument("--learning-starts", type=int, default=1000)
     tr.add_argument("--buffer-size", type=int, default=100000)
     tr.add_argument("--batch-size", type=int, default=256)

@@ -169,7 +169,11 @@ class RacingEnvBase(gym.Env):
     if not 0.0 <= s0 < self._track_view.L:
       raise ValueError('start_s must be in [0, L)')
     phi0 = np.arctan2(self.path.dY(s0), self.path.dX(s0))
-    self.v.x   = np.array([self.path.X(s0), self.path.Y(s0), phi0],
+    ey0 = float((options or {}).get('start_ey', 0.0))
+    if not np.isfinite(ey0) or not -self._track_view.width_right < ey0 < self._track_view.width_left:
+      raise ValueError('start_ey must be strictly inside track boundaries')
+    self.v.x   = np.array([self.path.X(s0) - ey0 * np.sin(phi0),
+                           self.path.Y(s0) + ey0 * np.cos(phi0), phi0],
                     dtype=np.float64)
     ### Initial Vehicle state [vx, vy, yaw rate] in vehicle coordinates
     vx0 = float((options or {}).get('start_vx', 1.0))

@@ -58,6 +58,9 @@ def load_snapshot(run, selector, name, cls):
                 state = json.loads((directory / "state.json").read_text())
                 data = (directory / "model.zip").read_bytes()
                 expected = state.get("checkpoint_sha256")
+                if label == "final" and (run / "summary.json").is_file():
+                    summary = json.loads((run / "summary.json").read_text())
+                    expected = summary["checkpoint_sha256"]
         except FileNotFoundError:
             if selector == "latest":
                 continue

@@ -61,7 +61,7 @@ def train(args):
                    "activation": "Tanh"},
         "hyperparams": hyperparams, "requested_training_steps": args.steps,
         "device": args.device, "reward": "one_lap_progress_and_time_v1",
-        "initial_conditions": ({"random": "uniform centerline start, full lap", "random-speed": "uniform centerline start and vx 0.5-2.0 m/s, full lap"}.get(runtime.get("start_mode"), "default reset")),
+        "initial_conditions": ({"random": "uniform centerline start, full lap", "random-speed": "uniform centerline start and vx 0.5-2.0 m/s, full lap", "random-offset": "uniform start, vx 0.5-2.0 m/s, ey +/-0.05 m, full lap"}.get(runtime.get("start_mode"), "default reset")),
         "runtime": runtime,
         "monitoring": {"progress_every": progress_every, "eval_every": eval_every,
                        "eval_laps": eval_laps, "eval_seed": args.seed},

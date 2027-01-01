@@ -11,6 +11,7 @@ from agents.common.training_env import OneLapTrainingEnv
 
 
 def add_runtime_args(parser):
+    parser.add_argument("--start-mode", choices=("fixed", "random"), default="fixed")
     parser.add_argument("--n-envs", type=int, default=1,
                         help="number of independent training environments")
     parser.add_argument("--vec-env", choices=("auto", "dummy", "subproc"), default="auto",
@@ -41,16 +42,16 @@ def runtime_config(args):
         import torch
         if not torch.cuda.is_available():
             raise ValueError("CUDA requested but PyTorch CUDA is not available")
-    return dict(n_envs=n_envs, vec_env=vec_env, transition_log=transition_log,
+    return dict(start_mode=getattr(args, "start_mode", "fixed"), n_envs=n_envs, vec_env=vec_env, transition_log=transition_log,
                 tensorboard=tensorboard, tb_every=tb_every,
                 worker_blas_threads=1 if vec_env == "subproc" else None)
 
 
-def _worker(task, observation, monitor_path, full_log):
+def _worker(task, observation, monitor_path, full_log, start_mode="fixed"):
     # Construct the simulator in the worker, not in the parent process.
     from stable_baselines3.common.monitor import Monitor
     return Monitor(OneLapTrainingEnv(make_env(task), observation, task,
-                                     return_transition=full_log),
+                                     return_transition=full_log, start_mode=start_mode),
                    filename=str(monitor_path))
 
 
@@ -60,7 +61,7 @@ def build_env(task, observation, run, algorithm, runtime):
     factories = [
         partial(_worker, task, observation,
                 run / (algorithm if n == 1 else f"{algorithm}-{rank}"),
-                runtime["transition_log"] == "full")
+                runtime["transition_log"] == "full", runtime.get("start_mode", "fixed"))
         for rank in range(n)
     ]
     if runtime["vec_env"] == "dummy":

@@ -35,6 +35,8 @@ def train(args):
         raise ValueError("--learning-rate must be finite and positive")
     if not math.isfinite(args.action_noise) or args.action_noise < 0:
         raise ValueError("--action-noise must be finite and nonnegative")
+    if args.n_steps < 1:
+        raise ValueError("--n-steps must be positive")
     if args.seed < 0 or args.threads < 1:
         raise ValueError("seed must be nonnegative and threads positive")
 
@@ -64,6 +66,7 @@ def train(args):
         learning_rate=args.learning_rate,
         buffer_size=args.buffer_size, learning_starts=args.learning_starts,
         batch_size=args.batch_size, gamma=args.gamma, tau=0.005,
+        n_steps=args.n_steps,
         train_freq=1, gradient_steps=n_envs, policy_delay=2,
         target_policy_noise=0.2, target_noise_clip=0.5,
     )
@@ -212,6 +215,7 @@ def main():
     tr = sub.add_parser("train")
     tr.add_argument("--output", required=True)
     tr.add_argument("--steps", type=int, default=20480)
+    tr.add_argument("--n-steps", type=int, default=1, help="n-step replay return horizon")
     tr.add_argument("--learning-starts", type=int, default=1000)
     tr.add_argument("--buffer-size", type=int, default=100000)
     tr.add_argument("--batch-size", type=int, default=256)

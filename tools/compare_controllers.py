@@ -2,6 +2,8 @@
 import argparse
 import csv
 import json
+import io
+import hashlib
 from pathlib import Path
 from dataclasses import asdict
 
@@ -9,7 +11,7 @@ from agents.common.evaluation import evaluate
 from agents.common.outcome import RaceOutcome, TaskConfig
 from agents.common.reward import race_score
 from agents.common.observation import ObservationConfig
-from agents.common.run import make_env, metadata, sha256, write_json
+from agents.common.run import make_env, metadata, write_json
 
 
 def score(metrics, task):
@@ -19,12 +21,71 @@ def score(metrics, task):
     return race_score(outcome, task)
 
 
+def load_snapshot(run, selector, name, cls):
+    """Read a completed checkpoint into memory before retention can remove it."""
+    root = run / "checkpoints"
+    candidates = []
+    if selector == "latest":
+        for directory in root.glob("*"):
+            label = directory.name
+            if label == "final" or any(
+                label.startswith(prefix) and label[len(prefix):].isdigit()
+                for prefix in ("step_", "interrupted_")
+            ):
+                try:
+                    state = json.loads((directory / "state.json").read_text())
+                    candidates.append((int(state["training_steps"]), label == "final", label))
+                except FileNotFoundError:
+                    continue
+        labels = [entry[2] for entry in sorted(candidates, reverse=True)]
+        labels.append("final")
+    else:
+        if selector != "final" and not any(
+            selector.startswith(prefix) and selector[len(prefix):].isdigit()
+            for prefix in ("step_", "interrupted_")
+        ):
+            raise ValueError("Invalid checkpoint selector: " + selector)
+        labels = [selector]
+    for label in labels:
+        directory = root / label
+        try:
+            if label == "final" and not (directory / "state.json").is_file():
+                summary = json.loads((run / "summary.json").read_text())
+                data = (run / "model.zip").read_bytes()
+                state = {"algorithm": name.upper(), "training_steps": summary["training_steps"]}
+                expected = summary["checkpoint_sha256"]
+            else:
+                state = json.loads((directory / "state.json").read_text())
+                data = (directory / "model.zip").read_bytes()
+                expected = state.get("checkpoint_sha256")
+        except FileNotFoundError:
+            if selector == "latest":
+                continue
+            raise
+        digest = hashlib.sha256(data).hexdigest()
+        if expected is not None and digest != expected:
+            raise ValueError("Checkpoint hash mismatch")
+        if state["algorithm"] != name.upper():
+            raise ValueError("Checkpoint algorithm mismatch")
+        model = cls.load(io.BytesIO(data), device="cpu")
+        if model.num_timesteps != state["training_steps"]:
+            raise ValueError("Checkpoint step count mismatch")
+        if "gradient_updates" in state and model._n_updates != state["gradient_updates"]:
+            raise ValueError("Checkpoint update count mismatch")
+        return model, {"checkpoint_sha256": digest, "checkpoint": label,
+                       "training_steps": model.num_timesteps,
+                       "checkpoint_hash_verified": expected is not None}
+    raise FileNotFoundError(f"No completed checkpoint found in {run}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output", required=True)
     p.add_argument("--controllers", nargs="+", choices=["mpcc", "pure-pursuit"], default=["mpcc", "pure-pursuit"])
     p.add_argument("--ppo-run", type=Path)
     p.add_argument("--td3-run", type=Path)
+    p.add_argument("--ppo-checkpoint", default="final", help="final, latest, step_..., interrupted_...")
+    p.add_argument("--td3-checkpoint", default="final", help="final, latest, step_..., interrupted_...")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--lap-limit", type=float, default=30.0)
     args = p.parse_args()
@@ -43,10 +104,6 @@ def main():
         if run is None:
             continue
         config = json.loads((run / "config.json").read_text())
-        summary = json.loads((run / "summary.json").read_text())
-        checkpoint = run / "model.zip"
-        if sha256(checkpoint) != summary["checkpoint_sha256"]:
-            raise ValueError("Checkpoint hash mismatch")
         if config["task"] != asdict(task) or config["observation"] != asdict(observation):
             raise ValueError("Checkpoint task or observation differs from comparison")
         if config["algorithm"] != "SB3 " + name.upper():
@@ -56,12 +113,13 @@ def main():
         if name == "ppo":
             from stable_baselines3 import PPO
             from agents.ppo.agent import PPOAgent
-            factories[name] = lambda c=checkpoint: PPOAgent(PPO.load(str(c), device="cpu"), observation)
+            cls, agent_cls = PPO, PPOAgent
         else:
             from stable_baselines3 import TD3
             from agents.td3.agent import TD3Agent
-            factories[name] = lambda c=checkpoint: TD3Agent(TD3.load(str(c), device="cpu"), observation)
-        checkpoints[name] = summary["checkpoint_sha256"]
+            cls, agent_cls = TD3, TD3Agent
+        model, checkpoints[name] = load_snapshot(run, getattr(args, name + "_checkpoint"), name, cls)
+        factories[name] = lambda m=model, a=agent_cls: a(m, observation)
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=False)
     rows = []
@@ -88,7 +146,7 @@ def main():
             rows.append(row)
             write_json(output / (name + "-metrics.json"), {
                 **result, **row, "task": asdict(task), "observation": asdict(observation),
-                "checkpoint_sha256": checkpoints.get(name), "environment": metadata(env)})
+                **checkpoints.get(name, {"checkpoint_sha256": None}), "environment": metadata(env)})
             print(json.dumps(row), flush=True)
         finally:
             env.close()

@@ -20,7 +20,7 @@ class OneLapTrainingEnv(gym.Wrapper):
         self.observation_space = gym.spaces.Box(
             low=-np.inf, high=np.inf, shape=(observation.size,), dtype=np.float32
         )
-        if start_mode not in ('fixed', 'random', 'random-speed'):
+        if start_mode not in ('fixed', 'random', 'random-speed', 'random-offset'):
             raise ValueError('Invalid start_mode')
         self.start_mode = start_mode
         self.tracker = None
@@ -33,8 +33,10 @@ class OneLapTrainingEnv(gym.Wrapper):
                 self._start_rng = np.random.default_rng(kwargs.get('seed'))
             options = dict(kwargs.get('options') or {})
             options['start_s'] = float(self._start_rng.uniform(0, self.env.track_view().L))
-            if self.start_mode == 'random-speed':
+            if self.start_mode in ('random-speed', 'random-offset'):
                 options['start_vx'] = float(self._start_rng.uniform(0.5, 2.0))
+            if self.start_mode == 'random-offset':
+                options['start_ey'] = float(self._start_rng.uniform(-0.05, 0.05))
             kwargs['options'] = options
         obs, info = self.env.reset(**kwargs)
         self._start_progress = float(info['progress'])

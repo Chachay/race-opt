@@ -32,6 +32,8 @@ def train(args):
         raise ValueError("--batch-size must divide --n-steps * --n-envs and be at least 2")
     if not 0 < args.gamma <= 1:
         raise ValueError("--gamma must be in (0, 1]")
+    if not 0 <= args.gae_lambda <= 1:
+        raise ValueError("--gae-lambda must be in [0, 1]")
     if args.seed < 0 or args.threads < 1:
         raise ValueError("seed must be nonnegative and threads positive")
     progress_every = getattr(args, "progress_every", 1000)
@@ -49,7 +51,7 @@ def train(args):
     hyperparams = dict(
         learning_rate=args.learning_rate, n_steps=args.n_steps,
         batch_size=args.batch_size, n_epochs=10, gamma=args.gamma,
-        gae_lambda=0.95, clip_range=0.2, ent_coef=0.0,
+        gae_lambda=args.gae_lambda, clip_range=0.2, ent_coef=0.0,
         vf_coef=0.5, max_grad_norm=0.5, use_sde=False,
     )
     config = {
@@ -201,6 +203,7 @@ def main():
     tr.add_argument("--seed", type=int, default=0)
     tr.add_argument("--lap-limit", type=float, default=30.0)
     tr.add_argument("--gamma", type=float, default=1.0)
+    tr.add_argument("--gae-lambda", type=float, default=0.95)
     tr.add_argument("--learning-rate", type=float, default=3e-4)
     tr.add_argument("--device", default="cpu")
     tr.add_argument("--threads", type=int, default=1)

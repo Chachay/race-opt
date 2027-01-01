@@ -165,8 +165,11 @@ class RacingEnvBase(gym.Env):
     super().reset(seed=seed)
 
     ### Initial Vehicle state [X, Y, phi] in world coordinates
-    phi0 = np.arctan2(self.path.dY(0), self.path.dX(0))
-    self.v.x   = np.array([self.path.X(0), self.path.Y(0), phi0],
+    s0 = float((options or {}).get('start_s', 0.0))
+    if not 0.0 <= s0 < self._track_view.L:
+      raise ValueError('start_s must be in [0, L)')
+    phi0 = np.arctan2(self.path.dY(s0), self.path.dX(s0))
+    self.v.x   = np.array([self.path.X(s0), self.path.Y(s0), phi0],
                     dtype=np.float64)
     ### Initial Vehicle state [vx, vy, yaw rate] in vehicle coordinates
     self.v.dq  = np.array([1.0, 0., 0.],
@@ -175,13 +178,13 @@ class RacingEnvBase(gym.Env):
     self._state = {
       "pos": np.array([self.v.x[0], self.v.x[1], self.v.x[2]], dtype=np.float32),
       "vel": np.array([self.v.dq[0], self.v.dq[1], self.v.dq[2]], dtype=np.float32),
-      "progress": 0.0,
+      "progress": s0 / self._track_view.L,
       "lap": 0,
     }
     self._t = 0.0
     self._episode_start_time = time.time()
-    self._last_progress = 0.0
-    self._last_s = 0.0
+    self._last_progress = s0 / self._track_view.L
+    self._last_s = s0
 
     self._draw_cb = None
 

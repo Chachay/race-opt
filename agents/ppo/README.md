@@ -138,3 +138,18 @@ The table `throughput.csv` gives measured training steps/s and projected
 training-only minutes for 2,048,000 steps. 1,138 steps/s is approximately
 30 min; evaluation and setup add time. Choose the best configuration
 on the target PC rather than assuming CUDA or more processes is faster.
+
+## Resume training
+
+```bash
+python -m agents.ppo.train resume --run runs/ppo-seed0 --output runs/ppo-seed0-extended --additional-steps 2048000
+```
+
+Defaults to the final checkpoint; select a saved checkpoint directory with
+`--checkpoint step_...` or `--checkpoint interrupted_...`. The original run
+is unchanged. Model and optimizer state and cumulative SB3 steps are restored;
+TD3 also requires its replay buffer. Environment and RNG state are not restored.
+The new segment has its own TensorBoard run with cumulative x-axis, while
+transition and progress counters are segment-local. Evaluation cost in the
+summary follows the selected checkpoint lineage, not discarded later work.
+Use the same simulator revision and dependencies as the original run.

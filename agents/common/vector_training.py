@@ -92,7 +92,7 @@ def write_tb_scalars(model, values, step):
             output.writer.flush()
 
 
-def make_telemetry_callback(progress, log, runtime):
+def make_telemetry_callback(progress, log, runtime, step_offset=0):
     from stable_baselines3.common.callbacks import BaseCallback
 
     class TelemetryCallback(BaseCallback):
@@ -112,7 +112,7 @@ def make_telemetry_callback(progress, log, runtime):
                 "race/episodes_started": sum(self.episodes),
                 "perf/steps_per_s": self.steps / max(elapsed, 1e-9),
                 "perf/wall_time_s": elapsed,
-            }, self.steps)
+            }, self.steps + step_offset)
 
         def _on_step(self):
             infos = self.locals["infos"]
@@ -134,7 +134,7 @@ def make_telemetry_callback(progress, log, runtime):
                 progress.observe(item)
                 if info["race_outcome"]["status"] != "running":
                     self.episodes[rank] += 1  # vec env has already reset
-            if self.steps != self.num_timesteps:
+            if self.steps + step_offset != self.num_timesteps:
                 raise RuntimeError("Training telemetry and SB3 interaction counts differ")
             if runtime["tensorboard"] and self.steps >= self.next_tb and self.steps < progress.total_steps:
                 self.report()
@@ -147,10 +147,10 @@ def make_telemetry_callback(progress, log, runtime):
     return TelemetryCallback()
 
 
-def verify_budget(env, model, telemetry, requested_steps):
+def verify_budget(env, model, telemetry, requested_steps, step_offset=0):
     steps = sum(env.get_attr("total_steps"))
     episodes = sum(env.get_attr("episodes"))
-    if not steps == model.num_timesteps == telemetry.steps == requested_steps:
+    if not steps == model.num_timesteps - step_offset == telemetry.steps == requested_steps:
         raise RuntimeError("Physical interaction count does not match the declared budget")
     if episodes != sum(telemetry.episodes):
         raise RuntimeError("Physical episode counts and telemetry differ")

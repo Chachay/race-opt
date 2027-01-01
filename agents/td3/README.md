@@ -82,3 +82,18 @@ and updates are applied in groups, and SB3 uses independent action noise per
 worker. `replay_buffer_size` reports SB3 vector entries;
 `replay_buffer_transitions` reports the actual number of stored transitions.
 Defaults preserve the original one-environment CPU configuration.
+
+## Resume training
+
+```bash
+python -m agents.td3.train resume --run runs/td3-seed0 --output runs/td3-seed0-extended --additional-steps 2048000
+```
+
+Defaults to the final checkpoint; select a saved checkpoint directory with
+`--checkpoint step_...` or `--checkpoint interrupted_...`. The original run
+is unchanged. Model and optimizer state and cumulative SB3 steps are restored;
+TD3 also requires its replay buffer. Environment and RNG state are not restored.
+The new segment has its own TensorBoard run with cumulative x-axis, while
+transition and progress counters are segment-local. Evaluation cost in the
+summary follows the selected checkpoint lineage, not discarded later work.
+Use the same simulator revision and dependencies as the original run.

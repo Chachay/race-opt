@@ -81,6 +81,24 @@ def load_snapshot(run, selector, name, cls):
     raise FileNotFoundError(f"No completed checkpoint found in {run}")
 
 
+def comparison_config(runs, lap_limit=None):
+    """Use saved configurations, comparing normalized dataclasses, not JSON lists."""
+    configs = [(name, json.loads((run / "config.json").read_text()))
+               for name, run in runs if run is not None]
+    if not configs:
+        return TaskConfig(30.0 if lap_limit is None else lap_limit), ObservationConfig(), {}
+    task = TaskConfig(**configs[0][1]["task"])
+    observation = ObservationConfig(**configs[0][1]["observation"])
+    if lap_limit is not None and TaskConfig(lap_limit) != task:
+        raise ValueError(f"--lap-limit differs from saved task: {task}")
+    for name, config in configs:
+        if TaskConfig(**config["task"]) != task:
+            raise ValueError(f"{name} task differs from comparison: {config['task']} vs {task}")
+        if ObservationConfig(**config["observation"]) != observation:
+            raise ValueError(f"{name} observation differs from comparison: {config['observation']} vs {observation}")
+    return task, observation, dict(configs)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output", required=True)
@@ -90,10 +108,10 @@ def main():
     p.add_argument("--ppo-checkpoint", default="final", help="final, latest, step_..., interrupted_...")
     p.add_argument("--td3-checkpoint", default="final", help="final, latest, step_..., interrupted_...")
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--lap-limit", type=float, default=30.0)
+    p.add_argument("--lap-limit", type=float, default=None)
     args = p.parse_args()
-    task = TaskConfig(args.lap_limit)
-    observation = ObservationConfig()
+    runs = [("ppo", args.ppo_run), ("td3", args.td3_run)]
+    task, observation, configs = comparison_config(runs, args.lap_limit)
     factories = {}
     if "mpcc" in args.controllers:
         from agents.mpcc.agent import CasadiMPCCAgent, MPCCConfig
@@ -103,12 +121,10 @@ def main():
         factories["pure-pursuit"] = lambda: PurePursuitAgent(PurePursuitConfig(
             lookahead_m=.433, steer_gain=1.19, target_speed=1.85, speed_kp=.86))
     checkpoints = {}
-    for name, run in [("ppo", args.ppo_run), ("td3", args.td3_run)]:
+    for name, run in runs:
         if run is None:
             continue
-        config = json.loads((run / "config.json").read_text())
-        if config["task"] != asdict(task) or config["observation"] != asdict(observation):
-            raise ValueError("Checkpoint task or observation differs from comparison")
+        config = configs[name]
         if config["algorithm"] != "SB3 " + name.upper():
             raise ValueError("Checkpoint algorithm mismatch")
         if config["hyperparams"]["gamma"] != 1.0:

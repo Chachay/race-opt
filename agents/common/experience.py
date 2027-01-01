@@ -68,8 +68,10 @@ def collect(output, steps, n_envs, seed, task, observation):
 def seed_replay(model, path, config):
     path = Path(path)
     manifest = json.loads((path / "manifest.json").read_text())
+    # Compare JSON-compatible values: dataclass tuples become lists on disk.
+    normalized_config = json.loads(json.dumps(config, allow_nan=False))
     for key in ("task", "observation", "track_sha256", "dt", "environment", "reward"):
-        if manifest[key] != config[key]:
+        if manifest[key] != normalized_config[key]:
             raise ValueError(f"History mismatch: {key}")
     if sha256(path / "history.npz") != manifest["history_sha256"]:
         raise ValueError("History hash mismatch")

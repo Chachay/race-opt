@@ -23,12 +23,30 @@ def resume(args):
     parent = Path(args.run).resolve()
     source = parent / "checkpoints" / args.checkpoint
     config = json.loads((parent / "config.json").read_text())
-    state = json.loads((source / "state.json").read_text())
     if config["schema_version"] != SCHEMA_VERSION:
         raise ValueError("Unsupported configuration schema")
     algorithm = config["algorithm"]
     classes = {"SB3 PPO": (PPO, PPOAgent), "SB3 TD3": (TD3, TD3Agent)}
     cls, agent = classes[algorithm]
+    legacy = (args.checkpoint == "final" and cls is PPO
+              and not (source / "state.json").exists()
+              and not (source / "model.zip").exists())
+    if legacy:
+        source = parent
+        if not (source / "model.zip").is_file():
+            raise FileNotFoundError("No final checkpoint or legacy model.zip found")
+        summary = json.loads((parent / "summary.json").read_text())
+        if sha256(source / "model.zip") != summary["checkpoint_sha256"]:
+            raise ValueError("Legacy model hash mismatch")
+        saved = PPO.load(str(source / "model.zip"), device="cpu")
+        state = {"algorithm": "PPO", "training_steps": saved.num_timesteps,
+                 "gradient_updates": saved._n_updates}
+        del saved
+        if state["training_steps"] != summary["training_steps"]:
+            raise ValueError("Legacy model and summary step counts differ")
+        print("[resume] Using legacy PPO model.zip", flush=True)
+    else:
+        state = json.loads((source / "state.json").read_text())
     if state["algorithm"] != cls.__name__:
         raise ValueError("Checkpoint algorithm mismatch")
     offset = int(state["training_steps"])
@@ -68,6 +86,7 @@ def resume(args):
     config.update(current_metadata)
     config.update(device=device, requested_training_steps=target, resume={
         "parent_run": str(parent), "checkpoint": args.checkpoint,
+        "checkpoint_format": "legacy_model" if legacy else "checkpoint_directory",
         "parent_checkpoint_sha256": digest, "start_step": offset,
         "additional_steps": args.additional_steps,
         "prior_evaluation_steps": prior_eval,

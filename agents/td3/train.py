@@ -230,6 +230,8 @@ def main():
                     help="consecutive laps requested per frozen-policy evaluation")
     add_runtime_args(tr)
     add_checkpoint_args(tr)
+    from agents.common.resume import add_resume_args, resume
+    add_resume_args(sub.add_parser("resume"))
     de = sub.add_parser("deploy")
     de.add_argument("--run", required=True)
     de.add_argument("--output", required=True)
@@ -239,6 +241,8 @@ def main():
     args = parser.parse_args()
     if args.mode == "train":
         train(args)
+    elif args.mode == "resume":
+        resume(args)
     else:
         deploy(args)
 
